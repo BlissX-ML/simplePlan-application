@@ -2,25 +2,19 @@ import { useState } from 'react';
 import { Modal, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { styles } from '@/styles/month-selector';
+import type { MonthSelectorMode, MonthSelectorProps } from '@/components/date/type';
+import { monthSelectorStyles as styles } from './styles';
 
 
 export const MIN_YEAR = 1900;
 export const MAX_YEAR = 2100;
 const months = Array.from({ length: 12 }, (_, index) => index + 1);
 
-type Props = {
-	year: number;
-	month: number;
-	onConfirm: (year: number, month: number) => void;
-	onClose: () => void;
-};
-
 // 仅打开时挂载，先修改草稿，点确认才更新日历。
-export function MonthSelector({ year, month, onConfirm, onClose }: Props) {
+export function MonthSelector({ year, month, onConfirm, onClose }: MonthSelectorProps) {
 	const [draftYear, setDraftYear] = useState(year);
 	const [draftMonth, setDraftMonth] = useState(month);
-	const [mode, setMode] = useState<'year' | 'month'>('month');
+	const [mode, setMode] = useState<MonthSelectorMode>('month');
 	const [yearStart, setYearStart] = useState(MIN_YEAR + Math.floor((year - MIN_YEAR) / 12) * 12);
 	const insets = useSafeAreaInsets();
 	const years = Array.from({ length: 12 }, (_, index) => yearStart + index);
@@ -87,7 +81,7 @@ export function MonthSelector({ year, month, onConfirm, onClose }: Props) {
 							accessibilityLabel="选择年份"
 							style={styles.yearButton}
 						>
-							<Text style={styles.yearText}>{mode === 'year' ? `${yearStart} — ${Math.min(yearStart + 11, MAX_YEAR)}` : `${draftYear}年 ▾`}</Text>
+							<Text style={styles.yearText}>{mode === 'year' ? `${yearStart} — ${Math.min(yearStart + 11, MAX_YEAR)}` : `${draftYear}年`}</Text>
 						</Pressable>
 						<Pressable
 							onPress={() => shift(1)}

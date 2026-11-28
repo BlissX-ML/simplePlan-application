@@ -25,7 +25,7 @@ module.exports = defineConfig([
 		},
 	},
 	{
-		files: ['src/styles/**/*.ts'],
+		files: ['src/components/**/*.styles.ts', 'src/components/date/styles.ts'],
 		rules: {
 			'no-trailing-spaces': 'error',
 			'comma-dangle': ['error', 'always-multiline'],
