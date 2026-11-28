@@ -1,32 +1,23 @@
-import { NativeTabs } from 'expo-router/native-tabs';
-import { useColorScheme } from 'react-native';
-
-import { Colors } from '@/constants/theme';
+import { NativeTabs } from "expo-router/native-tabs";
 
 export default function AppTabs() {
-  const scheme = useColorScheme();
-  const colors = Colors[scheme === 'dark' ? 'dark' : 'light'];
+	return (
+		<NativeTabs>
+			<NativeTabs.Trigger name="index">
+				<NativeTabs.Trigger.Label>首页</NativeTabs.Trigger.Label>
+				<NativeTabs.Trigger.Icon
+					src={require("@/assets/icons/homeIcon.png")}
+					renderingMode="template"
+				/>
+			</NativeTabs.Trigger>
 
-  return (
-    <NativeTabs
-      backgroundColor={colors.background}
-      indicatorColor={colors.backgroundElement}
-      labelStyle={{ selected: { color: colors.text } }}>
-      <NativeTabs.Trigger name="index">
-        <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon
-          src={require('@/assets/images/tabIcons/home.png')}
-          renderingMode="template"
-        />
-      </NativeTabs.Trigger>
-
-      <NativeTabs.Trigger name="explore">
-        <NativeTabs.Trigger.Label>Explore</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon
-          src={require('@/assets/images/tabIcons/explore.png')}
-          renderingMode="template"
-        />
-      </NativeTabs.Trigger>
-    </NativeTabs>
-  );
+			<NativeTabs.Trigger name="me">
+				<NativeTabs.Trigger.Label>我的</NativeTabs.Trigger.Label>
+				<NativeTabs.Trigger.Icon
+					src={require("@/assets/icons/meIcon.png")}
+					renderingMode="template"
+				/>
+			</NativeTabs.Trigger>
+		</NativeTabs>
+	);
 }
