@@ -1,10 +1,9 @@
 import { Image } from 'expo-image';
 import * as SplashScreen from 'expo-splash-screen';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { Easing, Keyframe } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
-
 
 const DURATION = 600;
 
@@ -12,6 +11,7 @@ const DURATION = 600;
 export function AnimatedSplashOverlay() {
 	const [animate, setAnimate] = useState(false);
 	const [visible, setVisible] = useState(true);
+	const hiding = useRef(false);
 
 	if (!visible) return null;
 
@@ -56,6 +56,9 @@ export function AnimatedSplashOverlay() {
 	) : (
 		<View
 			onLayout={() => {
+				// 布局可能触发多次，启动动画只开始一次。
+				if (hiding.current) return;
+				hiding.current = true;
 				SplashScreen.hideAsync().finally(() => {
 					setAnimate(true);
 				});
@@ -74,6 +77,8 @@ const styles = StyleSheet.create({
 	},
 	splashOverlay: {
 		...StyleSheet.absoluteFill,
+		// 隐藏原生启动屏后，先遮住后面的页面，再淡出。
+		backgroundColor: '#ffffff',
 		alignItems: 'center',
 		justifyContent: 'center',
 		zIndex: 1000,

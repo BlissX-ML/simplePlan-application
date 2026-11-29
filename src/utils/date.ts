@@ -1,23 +1,26 @@
-export const weeks = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"];
+import { weeks } from '@/constants/date';
 
 // 语言决定显示格式，timeZone 才决定使用哪里的日期。
-const beijingDateFormatter = new Intl.DateTimeFormat("zh-CN", {
-	timeZone: "Asia/Shanghai",
-	calendar: "gregory",
-	numberingSystem: "latn",
-	year: "numeric",
-	month: "numeric",
-	day: "numeric",
+const beijingDateFormatter = new Intl.DateTimeFormat('zh-CN', {
+	timeZone: 'Asia/Shanghai',
+	calendar: 'gregory',
+	numberingSystem: 'latn',
+	year: 'numeric',
+	month: 'numeric',
+	day: 'numeric',
 });
 
 function getBeijingDate(now: Date = new Date()) {
-	const parts = new Map(beijingDateFormatter.formatToParts(now).map(({ type, value }) => [type, value]));
-	return new Date(Number(parts.get("year")), Number(parts.get("month")) - 1, Number(parts.get("day")));
+	const parts = beijingDateFormatter.formatToParts(now);
+	const year = Number(parts.find((part) => part.type === 'year')?.value);
+	const month = Number(parts.find((part) => part.type === 'month')?.value);
+	const day = Number(parts.find((part) => part.type === 'day')?.value);
+	return new Date(year, month - 1, day);
 }
 
 export function displayCurrentDate(now: Date = new Date()) {
 	const { year, month, date, day } = getCurrentDate(getBeijingDate(now));
-	return `${year}年${month}月${date}日 星期${"一二三四五六日"[day]}`;
+	return `${year}年${month}月${date}日 星期${'一二三四五六日'[day]}`;
 }
 
 // 默认取北京时间的今天；传入 Date 时读取其年月日，供日历选中日期使用。
@@ -26,7 +29,7 @@ export function getCurrentDate(today: Date = getBeijingDate()) {
 	const month = today.getMonth() + 1; // 月份转成 1–12。
 	const date = today.getDate();
 	const day = (today.getDay() + 6) % 7; // 周一为 0，周日为 6。
-	const dateString = `${year}-${String(month).padStart(2, "0")}-${String(date).padStart(2, "0")} ${weeks[day]}`;
+	const dateString = `${year}-${String(month).padStart(2, '0')}-${String(date).padStart(2, '0')} ${weeks[day]}`;
 
 	return {
 		year,
@@ -57,7 +60,11 @@ export function getMonthDays(year: number, month: number): (number | null)[] {
 }
 
 // 切换年月时限制日期，避免 1 月 31 日切到 2 月后溢出到 3 月。
-export function changeDateMonth(current: ReturnType<typeof getCurrentDate>, year: number, month: number) {
+export function changeDateMonth(
+	current: ReturnType<typeof getCurrentDate>,
+	year: number,
+	month: number,
+) {
 	const day = Math.min(current.date, getMonthDate(year, month).totalDay);
 	return getCurrentDate(new Date(year, month - 1, day));
 }

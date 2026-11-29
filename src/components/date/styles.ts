@@ -4,21 +4,71 @@ export const calendarStyles = StyleSheet.create({
 	calendar: {
 		padding: 16,
 		borderRadius: 18,
-		backgroundColor: "#ffffff",
+		backgroundColor: '#ffffff',
 		gap: 12,
+	},
+});
+
+export const calendarPlanSummaryStyles = StyleSheet.create({
+	summary: {
+		flexDirection: 'row',
+		alignItems: 'center',
+		justifyContent: 'space-between',
+		gap: 12,
+		paddingTop: 8,
+		borderTopWidth: StyleSheet.hairlineWidth,
+		borderTopColor: '#e5eaf1',
+	},
+	date: {
+		flex: 1,
+		fontSize: 14,
+		fontWeight: '600',
+		lineHeight: 22,
+		color: '#384456',
+	},
+	progress: {
+		fontSize: 13,
+		fontWeight: '400',
+		color: '#687282',
+	},
+	link: {
+		minHeight: 44,
+		flexDirection: 'row',
+		flexShrink: 0,
+		alignItems: 'center',
+		gap: 8,
+		paddingLeft: 4,
+	},
+	linkText: {
+		fontSize: 14,
+		fontWeight: '500',
+		color: '#354c6e',
+	},
+	arrow: {
+		width: 6,
+		height: 6,
+		marginRight: 2,
+		borderTopWidth: 1.5,
+		borderRightWidth: 1.5,
+		borderColor: '#354c6e',
+		transform: [
+			{
+				rotate: '45deg',
+			},
+		],
 	},
 });
 
 export const gridStyles = StyleSheet.create({
 	row: {
-		flexDirection: "row",
+		flexDirection: 'row',
 	},
 	cell: {
 		flex: 1,
 		minWidth: 0,
 		minHeight: 44,
-		alignItems: "center",
-		justifyContent: "center",
+		alignItems: 'center',
+		justifyContent: 'center',
 	},
 	weekLabel: {
 		fontSize: 12,
@@ -26,50 +76,50 @@ export const gridStyles = StyleSheet.create({
 	dayButton: {
 		width: 38,
 		height: 40,
-		alignItems: "center",
-		justifyContent: "center",
+		alignItems: 'center',
+		justifyContent: 'center',
 		borderRadius: 8,
 		borderWidth: 1,
-		borderColor: "transparent",
+		borderColor: 'transparent',
 	},
 	todayButton: {
-		borderColor: "#aab8cc",
+		borderColor: '#aab8cc',
 	},
 	selectedDay: {
-		backgroundColor: "#354c6e",
-		borderColor: "#333333",
+		backgroundColor: '#354c6e',
+		borderColor: '#333333',
 	},
 	dayText: {
-		color: "#000000",
+		color: '#000000',
 	},
 	selectedDayText: {
-		color: "#ffffff",
+		color: '#ffffff',
 	},
 });
 
 export const toolbarStyles = StyleSheet.create({
 	monthNavigation: {
-		flexDirection: "row",
-		alignItems: "center",
-		justifyContent: "space-between",
+		flexDirection: 'row',
+		alignItems: 'center',
+		justifyContent: 'space-between',
 		paddingVertical: 8,
 	},
 	monthEdit: {
-		display: "flex",
-		flexDirection: "row",
-		flexWrap: "wrap",
-		alignItems: "center",
-		justifyContent: "flex-start",
+		display: 'flex',
+		flexDirection: 'row',
+		flexWrap: 'wrap',
+		alignItems: 'center',
+		justifyContent: 'flex-start',
 		flex: 1,
 		gap: 12,
 	},
 	button: {
 		minHeight: 38,
 		paddingHorizontal: 12,
-		alignItems: "center",
-		justifyContent: "center",
+		alignItems: 'center',
+		justifyContent: 'center',
 		borderWidth: 1,
-		borderColor: "#dddddd",
+		borderColor: '#dddddd',
 		borderRadius: 6,
 	},
 	yearMonthButton: {
@@ -87,19 +137,21 @@ export const toolbarStyles = StyleSheet.create({
 		borderRightWidth: 1.5,
 		borderBottomWidth: 1.5,
 		borderColor: '#687282',
-		transform: [{
-			rotate: '45deg',
-		}],
+		transform: [
+			{
+				rotate: '45deg',
+			},
+		],
 	},
 	buttonText: {
 		fontSize: 14,
-		color: "#000000",
+		color: '#000000',
 	},
 	arrowButton: {
 		minWidth: 40,
 		minHeight: 40,
-		alignItems: "center",
-		justifyContent: "center",
+		alignItems: 'center',
+		justifyContent: 'center',
 	},
 	disabled: {
 		opacity: 0.3,
@@ -109,10 +161,10 @@ export const toolbarStyles = StyleSheet.create({
 		height: 8,
 		borderLeftWidth: 2,
 		borderBottomWidth: 2,
-		borderColor: "#384456",
+		borderColor: '#384456',
 		transform: [
 			{
-				rotate: "45deg",
+				rotate: '45deg',
 			},
 		],
 	},
@@ -121,10 +173,10 @@ export const toolbarStyles = StyleSheet.create({
 		height: 8,
 		borderRightWidth: 2,
 		borderBottomWidth: 2,
-		borderColor: "#384456",
+		borderColor: '#384456',
 		transform: [
 			{
-				rotate: "-45deg",
+				rotate: '-45deg',
 			},
 		],
 	},
@@ -136,132 +188,6 @@ export const currentDateStyles = StyleSheet.create({
 	},
 	title: {
 		fontSize: 22,
-		fontWeight: "600",
-	},
-});
-
-export const monthSelectorStyles = StyleSheet.create({
-	overlay: {
-		flex: 1,
-		justifyContent: 'flex-end',
-		alignItems: 'center',
-	},
-	backdrop: {
-		...StyleSheet.absoluteFill,
-		backgroundColor: 'rgba(22, 28, 38, 0.3)',
-	},
-	panel: {
-		width: '100%',
-		maxWidth: 440,
-		backgroundColor: '#ffffff',
-		borderTopLeftRadius: 24,
-		borderTopRightRadius: 24,
-		padding: 20,
-		gap: 12,
-	},
-	handle: {
-		width: 32,
-		height: 4,
-		borderRadius: 2,
-		backgroundColor: '#dddddd',
-		alignSelf: 'center',
-	},
-	header: {
-		flexDirection: 'row',
-		alignItems: 'center',
-		justifyContent: 'space-between',
-	},
-	title: {
-		fontSize: 18,
-		fontWeight: '600',
-		color: '#222b38',
-	},
-	cancelButton: {
-		minHeight: 44,
-		justifyContent: 'center',
-		paddingHorizontal: 8,
-	},
-	secondaryText: {
-		fontSize: 14,
-		color: '#687282',
-	},
-	arrowButton: {
-		width: 44,
-		height: 44,
-		alignItems: 'center',
-		justifyContent: 'center',
-	},
-	disabled: {
-		opacity: 0.25,
-	},
-	arrowLeft: {
-		width: 8,
-		height: 8,
-		borderLeftWidth: 2,
-		borderBottomWidth: 2,
-		borderColor: '#384456',
-		transform: [{
-			rotate: '45deg',
-		}],
-	},
-	yearButton: {
-		flex: 1,
-		minHeight: 44,
-		alignItems: 'center',
-		justifyContent: 'center',
-	},
-	yearText: {
-		fontSize: 17,
-		fontWeight: '600',
-		color: '#222b38',
-	},
-	arrowRight: {
-		width: 8,
-		height: 8,
-		borderRightWidth: 2,
-		borderBottomWidth: 2,
-		borderColor: '#384456',
-		transform: [{
-			rotate: '-45deg',
-		}],
-	},
-	grid: {
-		gap: 8,
-	},
-	row: {
-		flexDirection: 'row',
-		gap: 8,
-	},
-	option: {
-		flex: 1,
-		height: 44,
-		borderRadius: 10,
-		alignItems: 'center',
-		justifyContent: 'center',
-		backgroundColor: '#f5f6f8',
-	},
-	selectedOption: {
-		backgroundColor: '#e6edf9',
-	},
-	optionText: {
-		fontSize: 15,
-		color: '#384456',
-	},
-	selectedText: {
-		color: '#32588e',
-		fontWeight: '600',
-	},
-	confirmButton: {
-		height: 44,
-		borderRadius: 12,
-		alignItems: 'center',
-		justifyContent: 'center',
-		backgroundColor: '#354c6e',
-		marginTop: 8,
-	},
-	confirmText: {
-		color: '#ffffff',
-		fontSize: 15,
 		fontWeight: '600',
 	},
 });

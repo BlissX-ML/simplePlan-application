@@ -1,36 +1,21 @@
-// https://docs.expo.dev/guides/using-eslint/
 const { defineConfig } = require('eslint/config');
 const expoConfig = require('eslint-config-expo/flat');
+const prettierConfig = require('eslint-plugin-prettier/recommended');
+const { readFileSync } = require('node:fs');
+
+// 明确读取项目自己的格式配置，避免编辑器缓存了另一套 Prettier 选项。
+const prettierOptions = JSON.parse(
+	readFileSync(require.resolve('./.prettierrc'), 'utf8'),
+);
 
 module.exports = defineConfig([
 	expoConfig,
+	prettierConfig,
 	{
-		ignores: ['dist/*'],
+		ignores: ['dist/*', '.expo/**'],
 		rules: {
-			indent: ['error', 'tab', { SwitchCase: 1 }],
-			'react/jsx-wrap-multilines': ['error', {
-				declaration: 'parens-new-line',
-				assignment: 'parens-new-line',
-				return: 'parens-new-line',
-				arrow: 'parens-new-line',
-				condition: 'parens-new-line',
-				logical: 'parens-new-line',
-				prop: 'parens-new-line',
-			}],
-			'react/jsx-max-props-per-line': ['error', { maximum: 1, when: 'always' }],
-			'react/jsx-first-prop-new-line': ['error', 'multiline'],
-			'react/jsx-indent': ['error', 'tab'],
-			'react/jsx-indent-props': ['error', 'tab'],
-			'react/jsx-closing-bracket-location': ['error', 'tag-aligned'],
-		},
-	},
-	{
-		files: ['src/components/**/*.styles.ts', 'src/components/date/styles.ts'],
-		rules: {
-			'no-trailing-spaces': 'error',
-			'comma-dangle': ['error', 'always-multiline'],
-			'object-curly-newline': ['error', { ObjectExpression: { multiline: true, minProperties: 1 }, ObjectPattern: { multiline: true } }],
-			'object-property-newline': 'error',
+			// 格式建议不阻止运行，保存时由现有的 ESLint 自动修复。
+			'prettier/prettier': ['warn', prettierOptions, { usePrettierrc: false }],
 		},
 	},
 ]);

@@ -1,0 +1,167 @@
+import { StyleSheet } from 'react-native';
+
+export const styles = StyleSheet.create({
+	scrollContent: {
+		paddingBottom: 160,
+	},
+	floatingActions: {
+		position: 'absolute',
+		right: 20,
+		bottom: 24,
+		alignItems: 'flex-end',
+		gap: 12,
+	},
+	addButton: {
+		width: 56,
+		height: 56,
+		borderRadius: 28,
+		alignItems: 'center',
+		justifyContent: 'center',
+		backgroundColor: '#354c6e',
+		shadowColor: '#22334d',
+		shadowOpacity: 0.18,
+		shadowRadius: 8,
+		shadowOffset: {
+			width: 0,
+			height: 4,
+		},
+		elevation: 6,
+	},
+	addIcon: {
+		fontSize: 30,
+		lineHeight: 38,
+		color: '#ffffff',
+	},
+	backTodayButton: {
+		minHeight: 44,
+		paddingHorizontal: 16,
+		justifyContent: 'center',
+		borderRadius: 22,
+		borderWidth: 1,
+		borderColor: '#dce3ee',
+		backgroundColor: '#ffffff',
+		elevation: 2,
+	},
+	backTodayText: {
+		fontSize: 13,
+		color: '#354c6e',
+	},
+	list: {
+		backgroundColor: '#ffffff',
+		borderRadius: 12,
+		padding: 14,
+		gap: 14,
+	},
+	listHeader: {
+		flexDirection: 'row',
+		alignItems: 'center',
+		justifyContent: 'space-between',
+		gap: 12,
+	},
+	listHeading: {
+		flex: 1,
+		minWidth: 0,
+		gap: 4,
+	},
+	listTitle: {
+		fontSize: 18,
+		fontWeight: '600',
+		color: '#222b38',
+	},
+	listDescription: {
+		fontSize: 12,
+		lineHeight: 18,
+		color: '#7a8492',
+	},
+	sortButton: {
+		flexShrink: 0,
+		minHeight: 40,
+		paddingHorizontal: 10,
+		alignItems: 'center',
+		justifyContent: 'center',
+		borderRadius: 8,
+		backgroundColor: '#f2f5f9',
+	},
+	sortLink: {
+		color: '#506787',
+		fontSize: 13,
+		fontWeight: '500',
+	},
+	section: {
+		width: '100%',
+	},
+	sectionHeader: {
+		width: '100%',
+		minHeight: 44,
+		flexDirection: 'row',
+		alignItems: 'center',
+		justifyContent: 'space-between',
+		paddingLeft: 14,
+		paddingRight: 6,
+		backgroundColor: '#4b5d76',
+		borderRadius: 10,
+		overflow: 'hidden',
+	},
+	sectionTitle: {
+		color: '#ffffff',
+		fontSize: 15,
+		fontWeight: '600',
+	},
+	sectionSortButton: {
+		minHeight: 44,
+		minWidth: 44,
+		alignItems: 'center',
+		justifyContent: 'center',
+		paddingHorizontal: 8,
+	},
+	actionIcon: {
+		width: 20,
+		height: 20,
+	},
+	tasks: {
+		paddingHorizontal: 14,
+	},
+	taskRow: {
+		minHeight: 52,
+		paddingVertical: 12,
+		flexDirection: 'row',
+		alignItems: 'center',
+		justifyContent: 'space-between',
+		gap: 16,
+		borderBottomWidth: StyleSheet.hairlineWidth,
+		borderBottomColor: '#edf0f4',
+	},
+	taskContent: {
+		flex: 1,
+		flexDirection: 'row',
+		alignItems: 'flex-start',
+		gap: 8,
+	},
+	number: {
+		minWidth: 18,
+		fontSize: 14,
+		lineHeight: 22,
+		color: '#687282',
+	},
+	taskTitle: {
+		flex: 1,
+		fontSize: 14,
+		lineHeight: 22,
+		color: '#283343',
+	},
+	completedText: {
+		color: '#8a929e',
+		textDecorationLine: 'line-through',
+	},
+	statusIcon: {
+		width: 24,
+		height: 24,
+	},
+	pressed: {
+		opacity: 0.65,
+	},
+	hint: {
+		fontSize: 12,
+		color: '#7a8492',
+	},
+});

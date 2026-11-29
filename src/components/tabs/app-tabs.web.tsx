@@ -1,7 +1,6 @@
 import { Tabs, TabList, TabTrigger, TabSlot } from 'expo-router/ui';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-
 export default function AppTabs() {
 	return (
 		<Tabs style={styles.page}>
@@ -14,14 +13,27 @@ export default function AppTabs() {
 						href="/"
 						asChild
 					>
-						<Pressable style={styles.tab}><Text style={styles.label}>首页</Text></Pressable>
+						<Pressable style={styles.tab}>
+							<Text style={styles.label}>首页</Text>
+						</Pressable>
+					</TabTrigger>
+					<TabTrigger
+						name="plan"
+						href="/plan"
+						asChild
+					>
+						<Pressable style={styles.tab}>
+							<Text style={styles.label}>计划</Text>
+						</Pressable>
 					</TabTrigger>
 					<TabTrigger
 						name="me"
 						href="/me"
 						asChild
 					>
-						<Pressable style={styles.tab}><Text style={styles.label}>我的</Text></Pressable>
+						<Pressable style={styles.tab}>
+							<Text style={styles.label}>我的</Text>
+						</Pressable>
 					</TabTrigger>
 				</View>
 			</TabList>

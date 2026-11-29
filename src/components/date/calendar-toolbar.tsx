@@ -1,14 +1,18 @@
 import { Pressable, Text, View } from 'react-native';
 
-import { MAX_YEAR, MIN_YEAR } from '@/components/date/month-selector';
-import type { CalendarToolbarProps } from '@/components/date/type';
+import { MAX_YEAR, MIN_YEAR } from '@/constants/date';
+import type { CalendarToolbarProps } from '@/type/home';
 import { toolbarStyles as styles } from './styles';
 
-export function CalendarToolbar({ date, onOpenSelector, backToToday, shiftMonth }: CalendarToolbarProps) {
+export function CalendarToolbar({
+	date,
+	onOpenSelector,
+	backToToday,
+	shiftMonth,
+}: CalendarToolbarProps) {
 	return (
 		<View style={styles.monthNavigation}>
 			<View style={styles.monthEdit}>
-
 				<Pressable
 					onPress={onOpenSelector}
 					accessibilityRole="button"
@@ -33,7 +37,10 @@ export function CalendarToolbar({ date, onOpenSelector, backToToday, shiftMonth 
 				disabled={date.year === MIN_YEAR && date.month === 1}
 				accessibilityRole="button"
 				accessibilityLabel="上一个月"
-				style={[styles.arrowButton, date.year === MIN_YEAR && date.month === 1 && styles.disabled]}
+				style={[
+					styles.arrowButton,
+					date.year === MIN_YEAR && date.month === 1 && styles.disabled,
+				]}
 			>
 				<View style={styles.arrowLeft} />
 			</Pressable>
@@ -42,7 +49,10 @@ export function CalendarToolbar({ date, onOpenSelector, backToToday, shiftMonth 
 				disabled={date.year === MAX_YEAR && date.month === 12}
 				accessibilityRole="button"
 				accessibilityLabel="下一个月"
-				style={[styles.arrowButton, date.year === MAX_YEAR && date.month === 12 && styles.disabled]}
+				style={[
+					styles.arrowButton,
+					date.year === MAX_YEAR && date.month === 12 && styles.disabled,
+				]}
 			>
 				<View style={styles.arrowRight} />
 			</Pressable>

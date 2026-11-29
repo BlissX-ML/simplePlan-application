@@ -2,11 +2,14 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { CalendarGrid } from '@/components/date/calendar-grid';
+import { CalendarPlanSummary } from '@/components/date/calendar-plan-summary';
 import { CalendarToolbar } from '@/components/date/calendar-toolbar';
-import { MAX_YEAR, MIN_YEAR, MonthSelector } from '@/components/date/month-selector';
-import type { CalendarProps } from '@/components/date/type';
-import { calendarStyles as styles } from './styles';
+import { MonthSelector } from '@/components/popup/month-selector';
 import { changeDateMonth, getCurrentDate } from '@/utils/date';
+import { MIN_YEAR, MAX_YEAR } from '@/constants/date';
+import type { CalendarProps } from '@/type/home';
+
+import { calendarStyles as styles } from './styles';
 
 export function Calendar({ date, onChange }: CalendarProps) {
 	const [selectorOpen, setSelectorOpen] = useState(false);
@@ -33,6 +36,7 @@ export function Calendar({ date, onChange }: CalendarProps) {
 				date={date}
 				onChange={onChange}
 			/>
+			<CalendarPlanSummary date={date} />
 			{selectorOpen ? (
 				<MonthSelector
 					year={date.year}

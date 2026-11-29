@@ -1,14 +1,13 @@
-import { useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Calendar } from '@/components/date/calendar';
-import { CurrentDateCard } from '@/components/date/current-date-card';
-import { styles } from '@/components/home/home.styles';
-import { getCurrentDate } from '@/utils/date';
+import { usePlanStore } from '@/stores/plan';
+import { styles } from '@/styles';
 
 export default function HomeScreen() {
-	const [date, setDate] = useState(() => getCurrentDate());
+	const date = usePlanStore((state) => state.selectedDate);
+	const setDate = usePlanStore((state) => state.setSelectedDate);
 
 	return (
 		<SafeAreaView
@@ -16,21 +15,17 @@ export default function HomeScreen() {
 			edges={['top', 'left', 'right']}
 		>
 			<ScrollView
+				decelerationRate={0.9}
+				bounces={false}
+				overScrollMode="never"
 				contentContainerStyle={styles.content}
 				keyboardShouldPersistTaps="handled"
 			>
-				<CurrentDateCard />
-
 				{/* 当天日期与月份导航。 */}
 				<Calendar
 					date={date}
 					onChange={setDate}
 				/>
-
-				{/* 任务列表位置 */}
-				<View />
-				{/* 图标弹窗位置 */}
-				<View />
 			</ScrollView>
 		</SafeAreaView>
 	);

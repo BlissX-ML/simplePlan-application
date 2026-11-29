@@ -1,0 +1,4 @@
+export const MIN_YEAR = 1900;
+export const MAX_YEAR = 2100;
+
+export const weeks = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];

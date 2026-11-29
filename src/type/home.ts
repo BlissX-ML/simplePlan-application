@@ -1,4 +1,4 @@
-import type { getCurrentDate } from "@/utils/date";
+import type { getCurrentDate } from '@/utils/date';
 
 export type CalendarDate = ReturnType<typeof getCurrentDate>;
 
@@ -8,6 +8,10 @@ export type CalendarProps = {
 };
 
 export type CalendarGridProps = CalendarProps;
+
+export type CalendarPlanSummaryProps = {
+	date: CalendarDate;
+};
 
 export type CalendarToolbarProps = {
 	date: CalendarDate;
@@ -23,4 +27,4 @@ export type MonthSelectorProps = {
 	onClose: () => void;
 };
 
-export type MonthSelectorMode = "year" | "month";
+export type MonthSelectorMode = 'year' | 'month';

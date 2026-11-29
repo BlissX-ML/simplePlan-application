@@ -1,4 +1,4 @@
-import { NativeTabs } from "expo-router/native-tabs";
+import { NativeTabs } from 'expo-router/native-tabs';
 
 export default function AppTabs() {
 	return (
@@ -6,7 +6,15 @@ export default function AppTabs() {
 			<NativeTabs.Trigger name="index">
 				<NativeTabs.Trigger.Label>首页</NativeTabs.Trigger.Label>
 				<NativeTabs.Trigger.Icon
-					src={require("@/assets/icons/homeIcon.png")}
+					src={require('@/assets/icons/homeIcon.png')}
+					renderingMode="template"
+				/>
+			</NativeTabs.Trigger>
+
+			<NativeTabs.Trigger name="plan">
+				<NativeTabs.Trigger.Label>计划</NativeTabs.Trigger.Label>
+				<NativeTabs.Trigger.Icon
+					src={require('@/assets/icons/plan.png')}
 					renderingMode="template"
 				/>
 			</NativeTabs.Trigger>
@@ -14,7 +22,7 @@ export default function AppTabs() {
 			<NativeTabs.Trigger name="me">
 				<NativeTabs.Trigger.Label>我的</NativeTabs.Trigger.Label>
 				<NativeTabs.Trigger.Icon
-					src={require("@/assets/icons/meIcon.png")}
+					src={require('@/assets/icons/meIcon.png')}
 					renderingMode="template"
 				/>
 			</NativeTabs.Trigger>
