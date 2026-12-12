@@ -2,8 +2,9 @@ import { Pressable, Text, View } from 'react-native';
 
 import type { CalendarGridProps } from '@/type/home';
 import { gridStyles as styles } from './styles';
-import { weeks } from '@/constants/date';
 import { getCurrentDate, getMonthDays } from '@/utils/date';
+
+const weekdayLabels = ['一', '二', '三', '四', '五', '六', '日'];
 
 export function CalendarGrid({ date, onChange }: CalendarGridProps) {
 	const today = getCurrentDate();
@@ -15,7 +16,7 @@ export function CalendarGrid({ date, onChange }: CalendarGridProps) {
 	return (
 		<View>
 			<View style={styles.row}>
-				{weeks.map((week) => (
+				{weekdayLabels.map((week) => (
 					<View
 						key={week}
 						style={styles.cell}
@@ -29,42 +30,47 @@ export function CalendarGrid({ date, onChange }: CalendarGridProps) {
 					key={rowIndex}
 					style={styles.row}
 				>
-					{row.map((day, columnIndex) => (
-						<View
-							key={columnIndex}
-							style={styles.cell}
-						>
-							{day !== null ? (
-								<Pressable
-									onPress={() =>
-										onChange(
-											getCurrentDate(new Date(date.year, date.month - 1, day)),
-										)
-									}
-									accessibilityRole="button"
-									accessibilityLabel={`${date.year}年${date.month}月${day}日`}
-									accessibilityState={{ selected: date.date === day }}
-									style={[
-										styles.dayButton,
-										date.year === today.year &&
-											date.month === today.month &&
-											day === today.date &&
-											styles.todayButton,
-										date.date === day && styles.selectedDay,
-									]}
-								>
-									<Text
+					{row.map((day, columnIndex) => {
+						const selected = date.date === day;
+						return (
+							<View
+								key={columnIndex}
+								style={styles.cell}
+							>
+								{day !== null ? (
+									<Pressable
+										onPress={() =>
+											onChange(
+												getCurrentDate(
+													new Date(date.year, date.month - 1, day),
+												),
+											)
+										}
+										accessibilityRole="button"
+										accessibilityLabel={`${date.year}年${date.month}月${day}日`}
+										accessibilityState={{ selected }}
 										style={[
-											styles.dayText,
-											date.date === day && styles.selectedDayText,
+											styles.dayButton,
+											date.year === today.year &&
+												date.month === today.month &&
+												day === today.date &&
+												styles.todayButton,
+											selected && styles.selectedDay,
 										]}
 									>
-										{day}
-									</Text>
-								</Pressable>
-							) : null}
-						</View>
-					))}
+										<Text
+											style={[
+												styles.dayText,
+												selected && styles.selectedDayText,
+											]}
+										>
+											{day}
+										</Text>
+									</Pressable>
+								) : null}
+							</View>
+						);
+					})}
 				</View>
 			))}
 		</View>

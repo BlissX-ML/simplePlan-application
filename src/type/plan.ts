@@ -10,18 +10,65 @@ export type PlanInput = {
 	title: string;
 	startDate: string | null;
 	endDate: string | null;
+	notes?: string;
+	targetYear?: number;
+	tags?: PlanTag[];
+	period?: 'month' | 'year';
 };
-export type Task = PlanInput & { id: number; completed: boolean };
+export type PlanTab = Extract<
+	PlanCategory,
+	'daily' | 'monthly' | 'yearly' | 'life'
+>;
+export type PlanStatus = 'pending' | 'inProgress' | 'completed';
+export type PlanTag = {
+	label: string;
+	details: string;
+	status?: PlanStatus;
+	plannedStart?: string;
+	startedOn?: string;
+	targetDate?: string;
+};
+export type Task = PlanInput & {
+	id: number;
+	completed: boolean;
+	status?: PlanStatus;
+	startedOn?: string;
+	completedOn?: string;
+};
 export type TaskGroups = Record<PlanCategory, Task[]>;
 export type PlanStore = {
 	selectedDate: CalendarDate;
 	planDate: CalendarDate;
+	planTab: PlanTab;
+	planNames: Record<PlanTab, string>;
+	setPlanTab: (tab: PlanTab) => void;
+	setPlanName: (tab: PlanTab, name: string) => void;
 	tasksCategory: PlanCategory[];
 	tasksCategoryDetail: TaskGroups;
 	setSelectedDate: (date: CalendarDate) => void;
 	setPlanDate: (date: CalendarDate) => void;
 	addPlan: (input: PlanInput) => string | null;
+	updateChecklistPlan: (
+		category: 'daily' | 'monthly',
+		id: number,
+		title: string,
+		date?: string,
+	) => string | null;
+	updateGoalTag: (taskId: number, tagIndex: number, tag: PlanTag) => void;
+	updateGoalDetails: (
+		category: 'yearly' | 'life',
+		taskId: number,
+		details: Pick<
+			Task,
+			'title' | 'notes' | 'targetYear' | 'status' | 'startedOn' | 'completedOn'
+		>,
+	) => string | null;
 	toggleTaskCompletion: (category: PlanCategory, taskId: number) => void;
+	setTaskStatus: (
+		category: PlanTab,
+		taskId: number,
+		status: PlanStatus,
+	) => void;
 	saveCategoryOrder: (ids: string[]) => void;
 	saveTaskOrder: (category: PlanCategory, ids: string[]) => void;
 };
@@ -30,6 +77,7 @@ export type TaskRowProps = {
 	task: Task;
 	index: number;
 	onToggle: () => void;
+	onEdit?: () => void;
 };
 export type StatusIconProps = {
 	completed: boolean;

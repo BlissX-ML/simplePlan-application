@@ -72,7 +72,13 @@ export function validatePlanInput(input: PlanInput): string | null {
 		return '请填写自定义分类名称';
 	if (input.customCategoryName.trim().length > 20)
 		return '自定义分类名称不能超过20字';
-	if (input.category === 'life') return null;
+	if (input.category === 'life') {
+		const year = input.targetYear;
+		return year !== undefined &&
+			(!Number.isInteger(year) || year < 1900 || year > 2100)
+			? '请选择有效的预计达成年份'
+			: null;
+	}
 	if (!input.startDate || !input.endDate) return '请选择生效时间';
 	const start = dayjs(input.startDate, 'YYYY-MM-DD', true);
 	const end = dayjs(input.endDate, 'YYYY-MM-DD', true);
@@ -84,7 +90,15 @@ export function validatePlanInput(input: PlanInput): string | null {
 	if (input.category === 'daily' && days !== 1) return '每日计划只能选择一天';
 	if (input.category === 'weekly' && days > 7)
 		return '每周计划不能超过7天（含起止当天）';
-	if (input.category === 'monthly' && days > 30)
+	if (
+		input.category === 'monthly' &&
+		days > 30 &&
+		!(
+			input.period === 'month' &&
+			start.date() === 1 &&
+			end.isSame(start.endOf('month'), 'day')
+		)
+	)
 		return '每月计划不能超过30天（含起止当天）';
 	if (
 		input.category === 'quarterly' &&

@@ -1,18 +1,19 @@
-import { useState } from 'react';
-import { View } from 'react-native';
+import dayjs from 'dayjs';
+import { Text, View } from 'react-native';
 
 import { CalendarGrid } from '@/components/date/calendar-grid';
 import { CalendarPlanSummary } from '@/components/date/calendar-plan-summary';
 import { CalendarToolbar } from '@/components/date/calendar-toolbar';
-import { MonthSelector } from '@/components/popup/month-selector';
 import { changeDateMonth, getCurrentDate } from '@/utils/date';
+import { getDateKey } from '@/utils/plan-date';
 import { MIN_YEAR, MAX_YEAR } from '@/constants/date';
 import type { CalendarProps } from '@/type/home';
 
 import { calendarStyles as styles } from './styles';
 
 export function Calendar({ date, onChange }: CalendarProps) {
-	const [selectorOpen, setSelectorOpen] = useState(false);
+	const today = dayjs(getDateKey(getCurrentDate()));
+	const remainingDays = today.endOf('year').diff(today, 'day');
 
 	function changeMonth(year: number, month: number) {
 		onChange(changeDateMonth(date, year, month));
@@ -25,29 +26,26 @@ export function Calendar({ date, onChange }: CalendarProps) {
 	}
 
 	return (
-		<View style={styles.calendar}>
-			<CalendarToolbar
-				date={date}
-				onOpenSelector={() => setSelectorOpen(true)}
-				backToToday={() => onChange(getCurrentDate())}
-				shiftMonth={shiftMonth}
-			/>
-			<CalendarGrid
-				date={date}
-				onChange={onChange}
-			/>
-			<CalendarPlanSummary date={date} />
-			{selectorOpen ? (
-				<MonthSelector
-					year={date.year}
-					month={date.month}
-					onClose={() => setSelectorOpen(false)}
-					onConfirm={(year, month) => {
-						changeMonth(year, month);
-						setSelectorOpen(false);
-					}}
+		<View style={styles.layout}>
+			<View style={styles.calendar}>
+				<CalendarToolbar
+					date={date}
+					shiftMonth={shiftMonth}
 				/>
-			) : null}
+				<CalendarGrid
+					date={date}
+					onChange={onChange}
+				/>
+			</View>
+			<View style={styles.countdown}>
+				<Text style={styles.countdownText}>{today.year()} 年</Text>
+				<Text style={[styles.countdownText, styles.countdownRight]}>
+					还剩 <Text style={styles.countdownValue}>{remainingDays}</Text> 天
+				</Text>
+			</View>
+			<View style={styles.summaryCard}>
+				<CalendarPlanSummary />
+			</View>
 		</View>
 	);
 }

@@ -9,14 +9,8 @@ export type CalendarProps = {
 
 export type CalendarGridProps = CalendarProps;
 
-export type CalendarPlanSummaryProps = {
-	date: CalendarDate;
-};
-
 export type CalendarToolbarProps = {
 	date: CalendarDate;
-	onOpenSelector: () => void;
-	backToToday: () => void;
 	shiftMonth: (offset: number) => void;
 };
 

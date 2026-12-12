@@ -4,58 +4,37 @@ import { MAX_YEAR, MIN_YEAR } from '@/constants/date';
 import type { CalendarToolbarProps } from '@/type/home';
 import { toolbarStyles as styles } from './styles';
 
-export function CalendarToolbar({
-	date,
-	onOpenSelector,
-	backToToday,
-	shiftMonth,
-}: CalendarToolbarProps) {
+export function CalendarToolbar({ date, shiftMonth }: CalendarToolbarProps) {
+	const label = `${date.year}年${date.month}月`;
 	return (
 		<View style={styles.monthNavigation}>
-			<View style={styles.monthEdit}>
+			<Text style={styles.yearMonthText}>{label}</Text>
+			<View style={styles.monthArrows}>
 				<Pressable
-					onPress={onOpenSelector}
+					onPress={() => shiftMonth(-1)}
+					disabled={date.year === MIN_YEAR && date.month === 1}
 					accessibilityRole="button"
-					accessibilityLabel={`当前${date.year}年${date.month}月，选择年月`}
-					style={[styles.button, styles.yearMonthButton]}
+					accessibilityLabel="上一个月"
+					style={[
+						styles.arrowButton,
+						date.year === MIN_YEAR && date.month === 1 && styles.disabled,
+					]}
 				>
-					<Text style={styles.yearMonthText}>
-						{date.year}-{String(date.month).padStart(2, '0')}
-					</Text>
-					<View style={styles.arrowDown} />
+					<View style={styles.arrowLeft} />
 				</Pressable>
 				<Pressable
-					style={styles.button}
-					onPress={backToToday}
+					onPress={() => shiftMonth(1)}
+					disabled={date.year === MAX_YEAR && date.month === 12}
 					accessibilityRole="button"
+					accessibilityLabel="下一个月"
+					style={[
+						styles.arrowButton,
+						date.year === MAX_YEAR && date.month === 12 && styles.disabled,
+					]}
 				>
-					<Text style={styles.buttonText}>回到今天</Text>
+					<View style={styles.arrowRight} />
 				</Pressable>
 			</View>
-			<Pressable
-				onPress={() => shiftMonth(-1)}
-				disabled={date.year === MIN_YEAR && date.month === 1}
-				accessibilityRole="button"
-				accessibilityLabel="上一个月"
-				style={[
-					styles.arrowButton,
-					date.year === MIN_YEAR && date.month === 1 && styles.disabled,
-				]}
-			>
-				<View style={styles.arrowLeft} />
-			</Pressable>
-			<Pressable
-				onPress={() => shiftMonth(1)}
-				disabled={date.year === MAX_YEAR && date.month === 12}
-				accessibilityRole="button"
-				accessibilityLabel="下一个月"
-				style={[
-					styles.arrowButton,
-					date.year === MAX_YEAR && date.month === 12 && styles.disabled,
-				]}
-			>
-				<View style={styles.arrowRight} />
-			</Pressable>
 		</View>
 	);
 }

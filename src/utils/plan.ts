@@ -1,3 +1,4 @@
+import dayjs from 'dayjs';
 import { listType, mockList } from '@/constants/plan';
 import type { Task, TaskGroups } from '@/type/plan';
 import { getCurrentDate } from '@/utils/date';
@@ -16,15 +17,32 @@ export function createTaskGroups(): TaskGroups {
 		custom: [],
 	};
 	for (const category of listType) {
+		const period =
+			category.value === 'monthly'
+				? 'month'
+				: category.value === 'yearly'
+					? 'year'
+					: undefined;
+		const start = period
+			? dayjs(startDate).startOf(period).format('YYYY-MM-DD')
+			: startDate;
+		const end = period
+			? dayjs(startDate).endOf(period).format('YYYY-MM-DD')
+			: getDefaultPlanEnd(category.value, start);
 		const tasks: Task[] = mockList[category.value].map((task) => ({
 			...task,
 			category: category.value,
 			customCategoryName: category.value === 'custom' ? '个人计划' : '',
-			startDate: category.value === 'life' ? null : startDate,
-			endDate:
-				category.value === 'life'
-					? null
-					: getDefaultPlanEnd(category.value, startDate),
+			startDate: category.value === 'life' ? null : start,
+			endDate: category.value === 'life' ? null : end,
+			period,
+			...(category.value === 'yearly' &&
+				('status' in task && task.status === 'inProgress'
+					? { startedOn: startDate }
+					: {})),
+			...(category.value === 'yearly' && task.completed
+				? { completedOn: startDate }
+				: {}),
 		}));
 		const unfinishedTasks = tasks.filter((task) => !task.completed);
 		const completedTasks = tasks.filter((task) => task.completed);

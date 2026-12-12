@@ -12,8 +12,6 @@ export type PopupProps = {
 	autoHeight?: boolean;
 };
 
-export type AddPlanPopupProps = { onClose: () => void };
-
 export type DateInputProps = {
 	value: string;
 	label: string;

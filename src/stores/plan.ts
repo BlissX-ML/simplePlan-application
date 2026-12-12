@@ -1,11 +1,21 @@
 import { create } from 'zustand';
-import type { PlanCategory, PlanInput, PlanStore, Task } from '@/type/plan';
-import { listType } from '@/constants/plan';
+import dayjs from 'dayjs';
+import type {
+	PlanCategory,
+	PlanInput,
+	PlanStatus,
+	PlanTag,
+	PlanStore,
+	PlanTab,
+	Task,
+} from '@/type/plan';
+import { listType, planTabs } from '@/constants/plan';
 import { getCurrentDate } from '@/utils/date';
 import { createTaskGroups, reorderTasks, toggleTask } from '@/utils/plan';
 import {
 	getDateKey,
 	getDateTasks,
+	getTasksInPeriod,
 	isTaskActiveOnDate,
 	validatePlanInput,
 } from '@/utils/plan-date';
@@ -23,6 +33,7 @@ export const usePlanStore = create<PlanStore>((set, get) => {
 		const tasks = state.tasksCategoryDetail[input.category];
 		const newTask: Task = {
 			...input,
+			notes: input.notes?.trim(),
 			id: nextTaskId++,
 			title: input.title.trim(),
 			customCategoryName:
@@ -46,6 +57,147 @@ export const usePlanStore = create<PlanStore>((set, get) => {
 			},
 			planDate,
 		});
+		return null;
+	}
+
+	function setTaskStatus(
+		category: PlanTab,
+		taskId: number,
+		status: PlanStatus,
+	) {
+		const changedOn = getDateKey(getCurrentDate());
+		set((state) => ({
+			tasksCategoryDetail: {
+				...state.tasksCategoryDetail,
+				[category]: state.tasksCategoryDetail[category].map((task) =>
+					task.id === taskId
+						? {
+								...task,
+								status,
+								completed: status === 'completed',
+								startedOn:
+									status === 'inProgress'
+										? (task.startedOn ?? changedOn)
+										: task.startedOn,
+								completedOn:
+									status === 'completed' &&
+									(!task.completed || !task.completedOn)
+										? changedOn
+										: task.completedOn,
+							}
+						: task,
+				),
+			},
+		}));
+	}
+
+	function updateChecklistPlan(
+		category: 'daily' | 'monthly',
+		id: number,
+		title: string,
+		date?: string,
+	) {
+		const state = get();
+		const tasks = state.tasksCategoryDetail[category];
+		const task = tasks.find((item) => item.id === id);
+		if (!task) return '找不到这项计划';
+		const month =
+			category === 'monthly' && date ? dayjs(date, 'YYYY-MM-DD', true) : null;
+		const updated = {
+			...task,
+			title: title.trim(),
+			...(category === 'daily' && {
+				startDate: date ?? null,
+				endDate: date ?? null,
+			}),
+			...(month && {
+				startDate: month.startOf('month').format('YYYY-MM-DD'),
+				endDate: month.endOf('month').format('YYYY-MM-DD'),
+				period: 'month' as const,
+			}),
+		};
+		const error = validatePlanInput(updated);
+		if (error) return error;
+		set({
+			tasksCategoryDetail: {
+				...state.tasksCategoryDetail,
+				[category]: tasks.map((item) => (item.id === id ? updated : item)),
+			},
+		});
+		return null;
+	}
+
+	function updateGoalTag(taskId: number, tagIndex: number, tag: PlanTag) {
+		const label = tag.label.trim();
+		if (!label) return;
+		set((state) => ({
+			tasksCategoryDetail: {
+				...state.tasksCategoryDetail,
+				life: state.tasksCategoryDetail.life.map((task) =>
+					task.id === taskId && task.tags?.[tagIndex]
+						? {
+								...task,
+								tags: task.tags.map((item, index) =>
+									index === tagIndex
+										? { ...tag, label, details: tag.details.trim() }
+										: item,
+								),
+							}
+						: task,
+				),
+			},
+		}));
+	}
+
+	function updateGoalDetails(
+		category: 'yearly' | 'life',
+		taskId: number,
+		details: Pick<
+			Task,
+			'title' | 'notes' | 'targetYear' | 'status' | 'startedOn' | 'completedOn'
+		>,
+	) {
+		const tasks = get().tasksCategoryDetail[category];
+		const task = tasks.find((item) => item.id === taskId);
+		if (!task) return '找不到这项计划';
+		const today = getDateKey(getCurrentDate());
+		const status = details.status;
+		const previouslyCompleted = task.completed;
+		const updated = {
+			...task,
+			...details,
+			title: details.title.trim(),
+			notes: details.notes?.trim(),
+			...(category === 'yearly' &&
+				status && {
+					completed: status === 'completed',
+					startedOn:
+						details.startedOn ??
+						(status === 'inProgress' ? today : task.startedOn),
+					completedOn:
+						status === 'completed' &&
+						!previouslyCompleted &&
+						details.completedOn === task.completedOn
+							? today
+							: (details.completedOn ??
+								(status === 'completed' ? today : task.completedOn)),
+				}),
+		};
+		const error = validatePlanInput(updated);
+		if (error) return error;
+		if (
+			updated.completed &&
+			updated.startedOn &&
+			updated.completedOn &&
+			updated.completedOn < updated.startedOn
+		)
+			return '完成日期不能早于开始日期';
+		set((state) => ({
+			tasksCategoryDetail: {
+				...state.tasksCategoryDetail,
+				[category]: tasks.map((item) => (item.id === taskId ? updated : item)),
+			},
+		}));
 		return null;
 	}
 
@@ -90,15 +242,17 @@ export const usePlanStore = create<PlanStore>((set, get) => {
 		const state = get();
 		const dateKey = getDateKey(state.planDate);
 		const tasks = state.tasksCategoryDetail[category];
-		const visibleTasks = tasks.filter((task) =>
-			isTaskActiveOnDate(task, dateKey),
-		);
+		const visibleTasks =
+			category === 'monthly'
+				? getTasksInPeriod(tasks, state.planDate, 'month')
+				: tasks.filter((task) => isTaskActiveOnDate(task, dateKey));
+		const visibleIds = new Set(visibleTasks.map((task) => task.id));
 		const sortedTasks = reorderTasks(visibleTasks, ids);
 		const savedTasks: Task[] = [];
 		let index = 0;
 
 		for (const task of tasks) {
-			if (isTaskActiveOnDate(task, dateKey)) {
+			if (visibleIds.has(task.id)) {
 				savedTasks.push(sortedTasks[index]);
 				index += 1;
 			} else {
@@ -117,11 +271,27 @@ export const usePlanStore = create<PlanStore>((set, get) => {
 		selectedDate: getCurrentDate(), // 首页日历选中的日期。
 		planDate: getCurrentDate(), // 计划页正在查看的日期。
 		tasksCategory: listType.map((category) => category.value),
+		planTab: 'daily',
+		planNames: Object.fromEntries(
+			planTabs.map(({ value, label }) => [value, label]),
+		) as Record<PlanTab, string>,
+		setPlanTab: (planTab) => set({ planTab }),
+		setPlanName: (tab, name) => {
+			const planName = name.trim();
+			if (planName)
+				set((state) => ({
+					planNames: { ...state.planNames, [tab]: planName },
+				}));
+		},
 		tasksCategoryDetail: createTaskGroups(),
 		setSelectedDate: (date) => set({ selectedDate: date }),
 		setPlanDate: (date) => set({ planDate: date }),
 		addPlan,
+		updateChecklistPlan,
+		updateGoalTag,
+		updateGoalDetails,
 		toggleTaskCompletion,
+		setTaskStatus,
 		saveCategoryOrder,
 		saveTaskOrder,
 	};

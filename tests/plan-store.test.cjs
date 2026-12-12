@@ -86,6 +86,122 @@ test('calendar selection, plan date, and completion statistics share one store',
 	assert.equal(tasks.filter((item) => item.completed).length, 1);
 });
 
+test('editing a daily plan moves it to the new date and preserves completion', () => {
+	const store = usePlanStore.getState();
+	store.addPlan(input({ notes: 'Keep this note' }));
+	const task = usePlanStore.getState().tasksCategoryDetail.daily[0];
+	store.toggleTaskCompletion('daily', task.id);
+	assert.ok(store.updateChecklistPlan('daily', task.id, ' ', '2030-12-01'));
+	assert.ok(
+		store.updateChecklistPlan('daily', task.id, 'Updated', '2030-02-30'),
+	);
+	assert.equal(
+		store.updateChecklistPlan('daily', task.id, ' Updated ', '2030-12-01'),
+		null,
+	);
+	const updated = usePlanStore.getState().tasksCategoryDetail.daily[0];
+	assert.equal(updated.id, task.id);
+	assert.equal(updated.title, 'Updated');
+	assert.equal(updated.notes, 'Keep this note');
+	assert.equal(updated.completed, true);
+	assert.equal(isTaskActiveOnDate(updated, '2030-11-20'), false);
+	assert.equal(isTaskActiveOnDate(updated, '2030-12-01'), true);
+});
+
+test('renaming a plan category keeps its tasks and rejects blank names', () => {
+	const store = usePlanStore.getState();
+	store.addPlan(input({ category: 'monthly', title: 'Read a book' }));
+	store.setPlanName('monthly', '  Reading  ');
+	store.setPlanName('monthly', '  ');
+	const state = usePlanStore.getState();
+	assert.equal(state.planNames.monthly, 'Reading');
+	assert.equal(state.tasksCategoryDetail.monthly[0].title, 'Read a book');
+});
+
+test('editing a monthly title preserves its original date range', () => {
+	const store = usePlanStore.getState();
+	store.addPlan(
+		input({
+			category: 'monthly',
+			startDate: '2030-11-20',
+			endDate: '2030-12-19',
+		}),
+	);
+	const [task] = usePlanStore.getState().tasksCategoryDetail.monthly;
+	assert.equal(
+		store.updateChecklistPlan('monthly', task.id, 'New title'),
+		null,
+	);
+	const [updated] = usePlanStore.getState().tasksCategoryDetail.monthly;
+	assert.equal(updated.title, 'New title');
+	assert.equal(updated.startDate, task.startDate);
+	assert.equal(updated.endDate, task.endDate);
+	assert.equal(
+		store.updateChecklistPlan('monthly', task.id, 'New title', '2032-02-01'),
+		null,
+	);
+	const [moved] = usePlanStore.getState().tasksCategoryDetail.monthly;
+	assert.equal(moved.startDate, '2032-02-01');
+	assert.equal(moved.endDate, '2032-02-29');
+});
+
+test('editing annual dates updates completion and rejects reversed dates', () => {
+	const store = usePlanStore.getState();
+	store.addPlan(input({ category: 'yearly' }));
+	const [task] = usePlanStore.getState().tasksCategoryDetail.yearly;
+	const details = {
+		title: task.title,
+		status: 'completed',
+		startedOn: '2030-11-20',
+	};
+	assert.ok(
+		store.updateGoalDetails('yearly', task.id, {
+			...details,
+			completedOn: '2030-11-19',
+		}),
+	);
+	assert.equal(
+		store.updateGoalDetails('yearly', task.id, {
+			...details,
+			completedOn: '2030-11-21',
+		}),
+		null,
+	);
+	const [updated] = usePlanStore.getState().tasksCategoryDetail.yearly;
+	assert.equal(updated.completed, true);
+	assert.equal(updated.completedOn, '2030-11-21');
+});
+
+test('saving a goal tag updates its details and leaves the other tags intact', () => {
+	const store = usePlanStore.getState();
+	store.addPlan(
+		input({
+			category: 'life',
+			tags: [
+				{ label: 'Excel', details: '' },
+				{ label: 'SQL', details: '' },
+			],
+		}),
+	);
+	const [task] = usePlanStore.getState().tasksCategoryDetail.life;
+	store.updateGoalTag(task.id, 0, {
+		label: ' Spreadsheet ',
+		details: ' Read notes ',
+		status: 'inProgress',
+		startedOn: '2030-11-20',
+	});
+	const [updated] = usePlanStore.getState().tasksCategoryDetail.life;
+	assert.deepEqual(updated.tags, [
+		{
+			label: 'Spreadsheet',
+			details: 'Read notes',
+			status: 'inProgress',
+			startedOn: '2030-11-20',
+		},
+		{ label: 'SQL', details: '' },
+	]);
+});
+
 test('inclusive weekly and monthly boundaries', () => {
 	for (const [category, lastValid, firstInvalid] of [
 		['weekly', '2030-01-07', '2030-01-08'],
@@ -103,6 +219,23 @@ test('inclusive weekly and monthly boundaries', () => {
 			),
 		);
 	}
+});
+
+test('repeated sorts keep every task when the sort popup submits unfinished IDs only', () => {
+	const store = usePlanStore.getState();
+	for (const title of ['A', 'B', 'C']) store.addPlan(input({ title }));
+	const [a, b, c] = usePlanStore.getState().tasksCategoryDetail.daily;
+	store.toggleTaskCompletion('daily', b.id);
+	store.saveTaskOrder('daily', [String(c.id), String(a.id)]);
+	assert.deepEqual(
+		usePlanStore.getState().tasksCategoryDetail.daily.map((task) => task.id),
+		[c.id, a.id, b.id],
+	);
+	store.saveTaskOrder('daily', [String(a.id), String(c.id)]);
+	assert.deepEqual(
+		usePlanStore.getState().tasksCategoryDetail.daily.map((task) => task.id),
+		[a.id, c.id, b.id],
+	);
 });
 
 test('quarter and year use calendar months, including leap years', () => {
@@ -242,6 +375,81 @@ test('month and year summaries filter their own category by selected period', ()
 	assert.equal(
 		getTasksInPeriod(tasks.yearly, date('2031-12-31'), 'year').length,
 		1,
+	);
+});
+
+test('calendar-month plans include day 31 and can be sorted with older plans in that month', () => {
+	const store = usePlanStore.getState();
+	assert.equal(
+		store.addPlan(
+			input({
+				category: 'monthly',
+				title: 'Full month',
+				period: 'month',
+				startDate: '2030-12-01',
+				endDate: '2030-12-31',
+			}),
+		),
+		null,
+	);
+	store.addPlan(
+		input({
+			category: 'monthly',
+			title: 'Older plan',
+			startDate: '2030-12-30',
+			endDate: '2030-12-31',
+		}),
+	);
+	store.setPlanDate(date('2030-12-01'));
+	const [fullMonth, olderPlan] =
+		usePlanStore.getState().tasksCategoryDetail.monthly;
+	assert.ok(isTaskActiveOnDate(fullMonth, '2030-12-31'));
+	store.saveTaskOrder('monthly', [String(olderPlan.id), String(fullMonth.id)]);
+	assert.deepEqual(
+		usePlanStore
+			.getState()
+			.tasksCategoryDetail.monthly.map((task) => task.title),
+		['Older plan', 'Full month'],
+	);
+});
+
+test('milestones keep their first start date and record the latest completion', (context) => {
+	context.mock.timers.enable({
+		apis: ['Date'],
+		now: new Date('2030-11-20T12:00:00+08:00'),
+	});
+	const store = usePlanStore.getState();
+	for (const title of ['First', 'Second']) {
+		store.addPlan(input({ category: 'yearly', title, notes: '  Next step  ' }));
+	}
+	const [first, second] = usePlanStore.getState().tasksCategoryDetail.yearly;
+	store.setTaskStatus('yearly', first.id, 'inProgress');
+	context.mock.timers.setTime(Date.parse('2030-11-22T12:00:00+08:00'));
+	store.setTaskStatus('yearly', first.id, 'completed');
+	const completed = usePlanStore.getState().tasksCategoryDetail.yearly;
+	assert.deepEqual(
+		completed.map((task) => task.id),
+		[first.id, second.id],
+	);
+	assert.equal(completed[0].completed, true);
+	assert.equal(completed[0].notes, 'Next step');
+	assert.equal(completed[0].startedOn, '2030-11-20');
+	assert.equal(completed[0].completedOn, '2030-11-22');
+	context.mock.timers.setTime(Date.parse('2030-11-23T12:00:00+08:00'));
+	store.setTaskStatus('yearly', first.id, 'completed');
+	assert.equal(
+		usePlanStore.getState().tasksCategoryDetail.yearly[0].completedOn,
+		'2030-11-22',
+	);
+	store.setTaskStatus('yearly', first.id, 'inProgress');
+	const reopened = usePlanStore.getState().tasksCategoryDetail.yearly[0];
+	assert.equal(reopened.status, 'inProgress');
+	assert.equal(reopened.completed, false);
+	assert.equal(reopened.startedOn, '2030-11-20');
+	store.setTaskStatus('yearly', first.id, 'completed');
+	assert.equal(
+		usePlanStore.getState().tasksCategoryDetail.yearly[0].completedOn,
+		'2030-11-23',
 	);
 });
 

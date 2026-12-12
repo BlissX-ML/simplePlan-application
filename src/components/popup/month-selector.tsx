@@ -13,10 +13,13 @@ export function MonthSelector({
 	month,
 	onConfirm,
 	onClose,
-}: MonthSelectorProps) {
+	yearOnly = false,
+}: MonthSelectorProps & { yearOnly?: boolean }) {
 	const [draftYear, setDraftYear] = useState(year);
 	const [draftMonth, setDraftMonth] = useState(month);
-	const [mode, setMode] = useState<MonthSelectorMode>('month');
+	const [mode, setMode] = useState<MonthSelectorMode>(
+		yearOnly ? 'year' : 'month',
+	);
 	const [yearStart, setYearStart] = useState(
 		MIN_YEAR + Math.floor((year - MIN_YEAR) / 12) * 12,
 	);
@@ -47,13 +50,13 @@ export function MonthSelector({
 	function selectValue(value: number) {
 		if (mode === 'year') {
 			setDraftYear(value);
-			setMode('month');
+			if (!yearOnly) setMode('month');
 		} else setDraftMonth(value);
 	}
 
 	return (
 		<Popup
-			title="选择年月"
+			title={yearOnly ? '选择年份' : '选择年月'}
 			onClose={onClose}
 			onConfirm={() => onConfirm(draftYear, draftMonth)}
 		>
@@ -69,6 +72,7 @@ export function MonthSelector({
 				</Pressable>
 				<Pressable
 					onPress={showYears}
+					disabled={yearOnly}
 					accessibilityRole="button"
 					accessibilityLabel="选择年份"
 					style={styles.yearButton}

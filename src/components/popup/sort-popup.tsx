@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Image, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import DraggableFlatList from 'react-native-draggable-flatlist';
 import { PlanIcon } from '@/components/plan/plan-icon';
 import type { SortPopupProps, SortRowProps } from '@/type/popup';
@@ -18,54 +18,41 @@ function SortRow({
 	dragging,
 }: SortRowProps) {
 	return (
-		<View
-			style={[
-				styles.sortRow,
-				item.locked && styles.lockedRow,
-				isActive && styles.draggingRow,
-			]}
-		>
+		<View style={[styles.sortRow, isActive && styles.draggingRow]}>
 			<Text
 				numberOfLines={1}
 				style={styles.sortText}
 			>
 				{item.label}
 			</Text>
-			{item.locked ? (
-				<Image
-					source={require('@/assets/icons/task-completed.png')}
-					style={styles.statusIcon}
-				/>
-			) : (
-				<View style={styles.sortActions}>
-					<Pressable
-						accessibilityRole="button"
-						accessibilityLabel={`上移${item.label}`}
-						disabled={dragging || index === 0}
-						onPress={() => onMove(index, index - 1)}
-						style={[styles.moveButton, index === 0 && styles.disabled]}
-					>
-						<PlanIcon name="up" />
-					</Pressable>
-					<Pressable
-						accessibilityRole="button"
-						accessibilityLabel={`下移${item.label}`}
-						disabled={dragging || index === count - 1}
-						onPress={() => onMove(index, index + 1)}
-						style={[styles.moveButton, index === count - 1 && styles.disabled]}
-					>
-						<PlanIcon name="down" />
-					</Pressable>
-					<Pressable
-						onPressIn={drag}
-						disabled={dragging}
-						accessibilityLabel={`拖动${item.label}排序`}
-						style={styles.dragHandle}
-					>
-						<PlanIcon name="grip" />
-					</Pressable>
-				</View>
-			)}
+			<View style={styles.sortActions}>
+				<Pressable
+					accessibilityRole="button"
+					accessibilityLabel={`上移${item.label}`}
+					disabled={dragging || index === 0}
+					onPress={() => onMove(index, index - 1)}
+					style={[styles.moveButton, index === 0 && styles.disabled]}
+				>
+					<PlanIcon name="up" />
+				</Pressable>
+				<Pressable
+					accessibilityRole="button"
+					accessibilityLabel={`下移${item.label}`}
+					disabled={dragging || index === count - 1}
+					onPress={() => onMove(index, index + 1)}
+					style={[styles.moveButton, index === count - 1 && styles.disabled]}
+				>
+					<PlanIcon name="down" />
+				</Pressable>
+				<Pressable
+					onPressIn={drag}
+					disabled={dragging}
+					accessibilityLabel={`拖动${item.label}排序`}
+					style={styles.dragHandle}
+				>
+					<PlanIcon name="grip" />
+				</Pressable>
+			</View>
 		</View>
 	);
 }
@@ -80,7 +67,6 @@ export function SortPopup({
 		items.filter((item) => !item.locked),
 	);
 	const [dragging, setDragging] = useState(false);
-	const completedItems = items.filter((item) => item.locked);
 
 	// 上下箭头只改弹窗里的草稿，点击保存才提交给页面。
 	function moveRow(from: number, to: number) {
@@ -88,7 +74,7 @@ export function SortPopup({
 	}
 
 	function saveSort() {
-		const ids = [...sortItems, ...completedItems].map((item) => item.id);
+		const ids = sortItems.map((item) => item.id);
 		onConfirm(ids);
 	}
 
@@ -108,9 +94,10 @@ export function SortPopup({
 				data={sortItems}
 				keyExtractor={(item) => item.id}
 				style={styles.body}
+				containerStyle={styles.body}
 				onDragBegin={() => setDragging(true)}
-				onDragEnd={({ data }) => {
-					setSortItems(data);
+				onDragEnd={({ from, to }) => {
+					moveRow(from, to);
 					setDragging(false);
 				}}
 				autoscrollSpeed={80}
@@ -119,10 +106,10 @@ export function SortPopup({
 				bounces={false}
 				overScrollMode="never"
 				renderPlaceholder={() => <View style={styles.dropPlaceholder} />}
-				renderItem={({ item, getIndex, drag, isActive }) => (
+				renderItem={({ item, drag, isActive }) => (
 					<SortRow
 						item={item}
-						index={getIndex() ?? 0}
+						index={sortItems.findIndex((candidate) => candidate.id === item.id)}
 						count={sortItems.length}
 						onMove={moveRow}
 						drag={drag}
@@ -130,19 +117,6 @@ export function SortPopup({
 						dragging={dragging}
 					/>
 				)}
-				ListFooterComponent={
-					<View>
-						{completedItems.map((item, index) => (
-							<SortRow
-								key={item.id}
-								item={item}
-								index={index}
-								count={0}
-								onMove={moveRow}
-							/>
-						))}
-					</View>
-				}
 			/>
 		</Popup>
 	);

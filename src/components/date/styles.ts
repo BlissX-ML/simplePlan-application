@@ -1,11 +1,40 @@
 import { StyleSheet } from 'react-native';
 
 export const calendarStyles = StyleSheet.create({
-	calendar: {
-		padding: 16,
-		borderRadius: 18,
-		backgroundColor: '#ffffff',
+	layout: { gap: 14 },
+	countdown: {
+		flexDirection: 'row',
+		alignItems: 'center',
+		justifyContent: 'space-between',
 		gap: 12,
+		paddingHorizontal: 14,
+		paddingVertical: 12,
+		borderRadius: 12,
+		backgroundColor: '#ffffff',
+	},
+	countdownText: {
+		fontSize: 14,
+		lineHeight: 24,
+		color: '#384456',
+	},
+	countdownRight: { textAlign: 'right' },
+	countdownValue: {
+		fontSize: 19,
+		fontWeight: '700',
+		fontVariant: ['tabular-nums'],
+	},
+	calendar: {
+		paddingHorizontal: 12,
+		paddingBottom: 12,
+		borderRadius: 12,
+		backgroundColor: '#ffffff',
+		gap: 4,
+	},
+	summaryCard: {
+		paddingHorizontal: 14,
+		paddingBottom: 4,
+		borderRadius: 12,
+		backgroundColor: '#ffffff',
 	},
 });
 
@@ -15,7 +44,7 @@ export const calendarPlanSummaryStyles = StyleSheet.create({
 		alignItems: 'center',
 		justifyContent: 'space-between',
 		gap: 12,
-		paddingTop: 8,
+		paddingVertical: 3,
 		borderTopWidth: StyleSheet.hairlineWidth,
 		borderTopColor: '#e5eaf1',
 	},
@@ -75,10 +104,10 @@ export const gridStyles = StyleSheet.create({
 	},
 	dayButton: {
 		width: 38,
-		height: 40,
+		height: 38,
 		alignItems: 'center',
 		justifyContent: 'center',
-		borderRadius: 8,
+		borderRadius: 19,
 		borderWidth: 1,
 		borderColor: 'transparent',
 	},
@@ -91,6 +120,9 @@ export const gridStyles = StyleSheet.create({
 	},
 	dayText: {
 		color: '#000000',
+		fontSize: 14,
+		lineHeight: 20,
+		includeFontPadding: false,
 	},
 	selectedDayText: {
 		color: '#ffffff',
@@ -102,50 +134,17 @@ export const toolbarStyles = StyleSheet.create({
 		flexDirection: 'row',
 		alignItems: 'center',
 		justifyContent: 'space-between',
-		paddingVertical: 8,
+		paddingVertical: 3,
 	},
-	monthEdit: {
-		display: 'flex',
+	monthArrows: {
 		flexDirection: 'row',
-		flexWrap: 'wrap',
 		alignItems: 'center',
-		justifyContent: 'flex-start',
-		flex: 1,
-		gap: 12,
-	},
-	button: {
-		minHeight: 38,
-		paddingHorizontal: 12,
-		alignItems: 'center',
-		justifyContent: 'center',
-		borderWidth: 1,
-		borderColor: '#dddddd',
-		borderRadius: 6,
-	},
-	yearMonthButton: {
-		flexDirection: 'row',
-		gap: 8,
+		gap: 2,
 	},
 	yearMonthText: {
-		fontSize: 14,
+		fontSize: 16,
 		fontWeight: '600',
 		color: '#384456',
-	},
-	arrowDown: {
-		width: 6,
-		height: 6,
-		borderRightWidth: 1.5,
-		borderBottomWidth: 1.5,
-		borderColor: '#687282',
-		transform: [
-			{
-				rotate: '45deg',
-			},
-		],
-	},
-	buttonText: {
-		fontSize: 14,
-		color: '#000000',
 	},
 	arrowButton: {
 		minWidth: 40,
