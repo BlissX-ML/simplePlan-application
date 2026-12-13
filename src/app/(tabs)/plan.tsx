@@ -1,5 +1,12 @@
 import { useState } from 'react';
-import { ScrollView, Text, TextInput, View } from 'react-native';
+import {
+	ActivityIndicator,
+	Pressable,
+	ScrollView,
+	Text,
+	TextInput,
+	View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { PlanButtons } from '@/components/plan/plan-buttons';
 import { PlanGoals } from '@/components/plan/plan-goals';
@@ -14,6 +21,7 @@ import { SortPopup } from '@/components/popup/sort-popup';
 import { styles as popupStyles } from '@/components/popup/styles';
 import { ScreenMenu } from '@/components/screen-menu';
 import { planTabs } from '@/constants/plan';
+import { useAccountStore } from '@/stores/account';
 import { usePlanStore } from '@/stores/plan';
 import { styles } from '@/styles';
 import type { PlanTab, Task } from '@/type/plan';
@@ -30,6 +38,7 @@ export default function Plan() {
 		Record<string, boolean>
 	>({});
 	const store = usePlanStore();
+	const loadPlans = useAccountStore((state) => state.loadPlans);
 	const category = store.planTab;
 	const today = getCurrentDate();
 	const yearTasks = getTasksInPeriod(
@@ -63,6 +72,16 @@ export default function Plan() {
 			? task.tags?.some((tag) => tag.status === 'completed')
 			: task.completed,
 	);
+	const loadingFeedback = store.plansError ? (
+		<Pressable
+			accessibilityRole="button"
+			onPress={() => void loadPlans()}
+		>
+			<Text style={planStyles.hint}>{store.plansError} 点击重试</Text>
+		</Pressable>
+	) : store.loadingPlans ? (
+		<ActivityIndicator accessibilityLabel="正在读取计划" />
+	) : null;
 	const isChecklist = category === 'daily' || category === 'monthly';
 	const canSort =
 		isChecklist && tasks.filter((task) => !task.completed).length > 1;
@@ -85,6 +104,13 @@ export default function Plan() {
 		onPress: () => store.setPlanTab(value),
 	}));
 	const right = [
+		{
+			label: '编辑',
+			onPress: () => {
+				setDraftName(store.planNames[category]);
+				setDialog('edit');
+			},
+		},
 		...(dateLabel
 			? [{ label: dateLabel, onPress: () => setDialog('date') }]
 			: []),
@@ -103,13 +129,6 @@ export default function Plan() {
 					},
 				]
 			: []),
-		{
-			label: '编辑',
-			onPress: () => {
-				setDraftName(store.planNames[category]);
-				setDialog('edit');
-			},
-		},
 	];
 
 	function closeDialog() {
@@ -179,7 +198,11 @@ export default function Plan() {
 							onChange={store.setPlanDate}
 						/>
 					) : null}
-					{visibleTasks.length === 0 && hasCompleted && hideCompleted ? (
+					{loadingFeedback}
+					{loadingFeedback && !tasks.length ? null : visibleTasks.length ===
+							0 &&
+					  hasCompleted &&
+					  hideCompleted ? (
 						<View style={planStyles.list}>
 							<Text style={planStyles.hint}>已隐藏已完成的计划</Text>
 						</View>

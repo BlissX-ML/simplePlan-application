@@ -1,10 +1,13 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import dayjs from 'dayjs';
 import { Dropdown } from 'react-native-element-dropdown';
 import { Keyboard, Text, TextInput, View } from 'react-native';
 import { planTabs } from '@/constants/plan';
+import { useAccountStore } from '@/stores/account';
 import { usePlanStore } from '@/stores/plan';
-import type { PlanTab } from '@/type/plan';
+import type { PlanInput, PlanTab } from '@/type/plan';
+import { validatePlanInput } from '@/utils/plan-date';
+import { saveNewPlan } from '@/utils/plans-api';
 import { PlanDateInput } from './plan-date-input';
 import { Popup } from './popup';
 import { styles } from './styles';
@@ -29,6 +32,9 @@ export function AddPlanPopup({
 	const [title, setTitle] = useState('');
 	const [notes, setNotes] = useState('');
 	const [error, setError] = useState('');
+	const [pending, setPending] = useState(false);
+	const saving = useRef(false);
+	const submission = useRef<{ body: string; id: string } | null>(null);
 	const dateLabel = {
 		daily: '日期',
 		monthly: '月份',
@@ -36,31 +42,72 @@ export function AddPlanPopup({
 		life: '预计达成年份',
 	}[category];
 
-	function savePlan() {
+	async function savePlan() {
+		if (saving.current) return;
 		const selected = dayjs(date);
 		const period =
 			category === 'monthly' ? 'month' : category === 'yearly' ? 'year' : 'day';
 		const life = category === 'life';
-		const message = addPlan({
+		const input: PlanInput = {
 			category,
 			customCategoryName: '',
-			title,
-			notes,
+			title: title.trim(),
+			notes: notes.trim(),
 			startDate: life ? null : selected.startOf(period).format('YYYY-MM-DD'),
 			endDate: life ? null : selected.endOf(period).format('YYYY-MM-DD'),
 			targetYear: life ? selected.year() : undefined,
 			period: period === 'day' ? undefined : period,
-		});
-		if (message) setError(message);
-		else onSave(category, date);
+		};
+		const message = validatePlanInput(input);
+		if (message) {
+			setError(message);
+			return;
+		}
+
+		const accessToken = useAccountStore.getState().session?.accessToken;
+		if (!accessToken) {
+			setError('请登录后再添加计划。');
+			return;
+		}
+
+		const body = JSON.stringify(input);
+		if (submission.current?.body !== body) {
+			const random = () => Math.random().toString(36).slice(2);
+			submission.current = {
+				body,
+				id: `${Date.now().toString(36)}-${random()}-${random()}`,
+			};
+		}
+		const requestId = submission.current.id;
+		saving.current = true;
+		setPending(true);
+		setError('');
+		try {
+			const saved = await saveNewPlan(accessToken, input, requestId);
+			if (useAccountStore.getState().session?.accessToken !== accessToken)
+				return;
+			const saveError = addPlan(saved, saved.id);
+			if (saveError) throw new Error(saveError);
+			onSave(category, date);
+		} catch (error) {
+			setError(
+				error instanceof Error ? error.message : '保存计划失败，请重试。',
+			);
+		} finally {
+			saving.current = false;
+			setPending(false);
+		}
 	}
 
 	return (
 		<Popup
 			title="添加计划"
-			onClose={onClose}
+			onClose={() => {
+				if (!saving.current) onClose();
+			}}
 			onConfirm={savePlan}
-			confirmText="保存"
+			confirmText={pending ? '保存中…' : '保存'}
+			disabled={pending}
 		>
 			<View style={styles.field}>
 				<Text style={styles.label}>计划类型 *</Text>
@@ -72,6 +119,7 @@ export function AddPlanPopup({
 					labelField="label"
 					valueField="value"
 					value={category}
+					disable={pending}
 					onChange={(item) => setCategory(item.value)}
 					onFocus={Keyboard.dismiss}
 					dropdownPosition="bottom"
@@ -85,7 +133,10 @@ export function AddPlanPopup({
 					accessibilityLabel="计划类型"
 				/>
 			</View>
-			<View style={styles.field}>
+			<View
+				style={styles.field}
+				pointerEvents={pending ? 'none' : 'auto'}
+			>
 				<Text style={styles.label}>{dateLabel} *</Text>
 				<PlanDateInput
 					category={category}
@@ -103,6 +154,7 @@ export function AddPlanPopup({
 					}}
 					placeholder="写下你想完成的事"
 					maxLength={200}
+					editable={!pending}
 					style={styles.input}
 					accessibilityLabel="计划标题"
 				/>
@@ -115,6 +167,7 @@ export function AddPlanPopup({
 					placeholder="补充细节、下一步或完成标准"
 					multiline
 					maxLength={1000}
+					editable={!pending}
 					style={[styles.input, styles.textarea]}
 					accessibilityLabel="备注"
 				/>

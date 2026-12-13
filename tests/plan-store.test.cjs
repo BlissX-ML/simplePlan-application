@@ -52,10 +52,7 @@ const input = (changes = {}) => ({
 
 beforeEach(() => {
 	usePlanStore.setState(usePlanStore.getInitialState(), true);
-	const tasksCategoryDetail = {};
-	for (const category of listType) tasksCategoryDetail[category.value] = [];
 	usePlanStore.setState({
-		tasksCategoryDetail,
 		planDate: date('2030-11-20'),
 		selectedDate: date('2030-11-20'),
 	});

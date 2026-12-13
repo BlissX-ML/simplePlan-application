@@ -10,7 +10,7 @@ export default function AppTabs() {
 				<View style={styles.tabList}>
 					<TabTrigger
 						name="home"
-						href="/"
+						href="/(tabs)/index"
 						asChild
 					>
 						<Pressable style={styles.tab}>

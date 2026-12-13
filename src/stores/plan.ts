@@ -25,16 +25,18 @@ let nextTaskId = Date.now();
 // get() 读取共享数据，set(...) 更新共享数据。弹窗开关和表单草稿不放这里。
 export const usePlanStore = create<PlanStore>((set, get) => {
 	// 添加计划：先校验，放到未完成区，再切到它的生效日期。
-	function addPlan(input: PlanInput) {
+	function addPlan(input: PlanInput, savedId?: number) {
 		const error = validatePlanInput(input);
 		if (error) return error;
 
 		const state = get();
 		const tasks = state.tasksCategoryDetail[input.category];
+		const id = savedId ?? nextTaskId++;
+		if (tasks.some((task) => task.id === id)) return null;
 		const newTask: Task = {
 			...input,
 			notes: input.notes?.trim(),
-			id: nextTaskId++,
+			id,
 			title: input.title.trim(),
 			customCategoryName:
 				input.category === 'custom' ? input.customCategoryName.trim() : '',
@@ -49,7 +51,6 @@ export const usePlanStore = create<PlanStore>((set, get) => {
 			planDate = getCurrentDate(new Date(newTask.startDate + 'T12:00:00'));
 		}
 
-		// 后续把 Node.js 保存接口接在这里，成功后再更新页面数据。
 		set({
 			tasksCategoryDetail: {
 				...state.tasksCategoryDetail,
@@ -58,6 +59,23 @@ export const usePlanStore = create<PlanStore>((set, get) => {
 			planDate,
 		});
 		return null;
+	}
+
+	function mergeSavedPlans(tasks: Task[]) {
+		set(({ tasksCategoryDetail: current }) => {
+			const tasksCategoryDetail = createTaskGroups();
+			for (const { value } of listType) {
+				const existing = current[value];
+				const known = new Set(existing.map((task) => task.id));
+				tasksCategoryDetail[value] = [
+					...tasks.filter(
+						(task) => task.category === value && !known.has(task.id),
+					),
+					...existing,
+				];
+			}
+			return { tasksCategoryDetail };
+		});
 	}
 
 	function setTaskStatus(
@@ -284,6 +302,9 @@ export const usePlanStore = create<PlanStore>((set, get) => {
 				}));
 		},
 		tasksCategoryDetail: createTaskGroups(),
+		loadingPlans: false,
+		plansError: null,
+		mergeSavedPlans,
 		setSelectedDate: (date) => set({ selectedDate: date }),
 		setPlanDate: (date) => set({ planDate: date }),
 		addPlan,

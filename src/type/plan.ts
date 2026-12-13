@@ -47,7 +47,10 @@ export type PlanStore = {
 	tasksCategoryDetail: TaskGroups;
 	setSelectedDate: (date: CalendarDate) => void;
 	setPlanDate: (date: CalendarDate) => void;
-	addPlan: (input: PlanInput) => string | null;
+	addPlan: (input: PlanInput, savedId?: number) => string | null;
+	mergeSavedPlans: (tasks: Task[]) => void;
+	loadingPlans: boolean;
+	plansError: string | null;
 	updateChecklistPlan: (
 		category: 'daily' | 'monthly',
 		id: number,
