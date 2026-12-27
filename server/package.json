@@ -3,11 +3,11 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": "^20.12.0 || >=22"
   },
   "scripts": {
-    "start": "node --env-file-if-exists=.env src/index.mjs",
-    "account:set-password": "node --env-file-if-exists=.env src/set-account-password.mjs",
+    "start": "node --env-file=.env src/index.mjs",
+    "account:set-password": "node --env-file=.env src/set-account-password.mjs",
     "test": "node --test"
   },
   "dependencies": {

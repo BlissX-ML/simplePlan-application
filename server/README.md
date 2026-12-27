@@ -1,6 +1,6 @@
 # SimplePlan 账户服务
 
-使用 Node.js 22 或更新版本。部署时让 MySQL 和 API 监听本机地址，由 HTTPS 反向代理公开 API。
+后端兼容 Node.js 20.12+（20.x）或 22+。部署时让 MySQL 和 API 监听本机地址，由 HTTPS 反向代理公开 API。
 
 1. 用有建表权限的账号执行迁移。新库按顺序执行。已经完成密码登录迁移的库依次执行 004 和 005，已有 plans 表的库只执行一次 005。
 
@@ -53,13 +53,13 @@ npm run account:set-password -- 你的11位手机号
 日常更新只需运行两个脚本，中间用 Xftp 手动传包。
 
 1. 本地 Git Bash 在项目根目录运行 `bash package-plan.sh`。
-2. 将 `dist/plan-h5-preview.tar.gz` 和 `dist/rixu-api.tar.gz` 一起上传到服务器的 `/root/plan/`，覆盖旧包。两个包必须来自同一次构建。
-3. Xshell 执行 `bash /root/plan/deploy-plan.sh`。脚本从自身目录读取压缩包，安装依赖、执行预发迁移、检查 STS、启动或重启 simpleplan-preview、配置或重载 Nginx，并校验首页及 API。查看状态用 `bash /root/plan/deploy-plan.sh status`。
+2. 将 `dist/plan-h5-preview.tar.gz` 和 `dist/rixu-api.tar.gz` 一起上传到服务器的 `/root/plan-rn-app/`，覆盖旧包。两个包必须来自同一次构建。
+3. Xshell 执行 `bash /root/plan-rn-app/deploy-plan.sh`。脚本从自身目录读取压缩包，安装依赖、执行预发迁移、检查 STS、启动或重启 simpleplan-preview、配置或重载 Nginx，并校验首页及 API。查看状态用 `bash /root/plan-rn-app/deploy-plan.sh status`。
 
 ### 仅首次
 
-- 需要 Linux、Node.js 22.18+、npm、MySQL 8、PM2、Nginx、Bash、flock、curl、ss 和 openssl。使用 root 运行，压缩包只使用自己构建的版本。
-- 在服务器创建 `mkdir -p /root/plan`。把项目根目录的 `deploy-plan.sh` 与两个压缩包放进去。运行 `bash /root/plan/deploy-plan.sh check`。
-- 新环境执行 `bash /root/plan/deploy-plan.sh init /实际的/Soluna/.env`。替换成服务器真实路径。脚本只取 OSS 的五项配置，按提示确认新建 plan_preview 数据库和同名用户并输入 MySQL root 密码。首次初始化会继续完成部署。已有 /opt/simpleplan-preview/server/.env 的预发实例直接运行日常更新命令。
-- 配置保存在 /opt/simpleplan-preview/.env，不随代码替换。后端监听 127.0.0.1:3101，前端在 /var/www/simpleplan-preview，头像使用 plan-preview/avatars/。如检测到其他站点已配置此域名，先核对已有 Nginx 配置。域名需要解析到本机，80 端口需要对外开放。
+- 需要 Linux、Node.js 20.12+（20.x）或 22+、npm、MySQL 8、PM2、Nginx、Bash、flock、curl、ss 和 openssl。使用 root 运行，压缩包只使用自己构建的版本。
+- 在服务器创建 `mkdir -p /root/plan-rn-app`。把项目根目录的 `deploy-plan.sh` 与两个压缩包放进去。运行 `bash /root/plan-rn-app/deploy-plan.sh check`。
+- 新环境执行 `bash /root/plan-rn-app/deploy-plan.sh init`。将 .env.oss.local 与脚本放在同一目录，也可在 init 后指定文件路径。脚本只取 OSS 的五项配置，按提示确认新建 plan_preview 数据库和同名用户并输入 MySQL root 密码。首次初始化会继续完成部署。已有 /root/plan-rn-app/runtime/server/.env 的预发实例直接运行日常更新命令。
+- 配置保存在 /root/plan-rn-app/runtime/.env，不随代码替换。后端监听 127.0.0.1:3101，前端在 /var/www/simpleplan-preview，头像使用 plan-preview/avatars/。如检测到其他站点已配置此域名，先核对已有 Nginx 配置。域名需要解析到本机，80 端口需要对外开放。
 - 默认访问 http://plan.luxmist.cn ，仅使用测试账号。打包前可用 PLAN_API_URL 指定 API 地址。切换版本后若健康检查失败，脚本尝试恢复应用文件，数据库迁移不会回滚，请提前备份。脚本不更改系统开机启动配置。
