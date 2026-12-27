@@ -48,48 +48,18 @@ npm run account:set-password -- 你的11位手机号
 
 `GET /v1/plans` 读取当前登录账号的计划，`POST /v1/plans` 保存新计划。两者使用 Bearer 会话，由后端从会话取得用户 ID。创建请求的 `requestId` 在同一个账号内唯一，重试相同请求会返回原计划。日期字段使用 `YYYY-MM-DD`，长期计划使用可选的 `targetYear`。
 
-## 预发部署
+## H5 预发部署
 
-以下为独立预发环境的约定，未指定实际服务器。使用 Node.js 22.18+、MySQL 8 和 Bash。不要在正式服务目录直接解压。用 Git Bash 在 my-app 目录执行，替换示例 SSH 地址。
+日常更新只需运行两个脚本，中间用 Xftp 手动传包。
 
-```bash
-bash package-server.sh
-scp dist/rixu-api.tar.gz user@host:~/rixu-api.tar.gz
-ssh user@host
-```
+1. 本地 Git Bash 在项目根目录运行 `bash package-plan.sh`。
+2. 将 `dist/plan-h5-preview.tar.gz` 和 `dist/rixu-api.tar.gz` 一起上传到服务器的 `/root/plan/`，覆盖旧包。两个包必须来自同一次构建。
+3. Xshell 执行 `bash /root/plan/deploy-plan.sh`。脚本从自身目录读取压缩包，安装依赖、执行预发迁移、检查 STS、启动或重启 simpleplan-preview、配置或重载 Nginx，并校验首页及 API。查看状态用 `bash /root/plan/deploy-plan.sh status`。
 
-服务器上先创建独立空库 plan_preview 和专用用户。迁移时需要该库的建表、外键和改表权限，运行时只需增删改查。首次部署执行以下命令。
+### 仅首次
 
-```bash
-umask 077
-mkdir -p ~/simpleplan-preview
-cd ~/simpleplan-preview
-tar -xzf ~/rixu-api.tar.gz
-cd server
-cp -n .env.example .env
-chmod 600 .env
-vi .env
-```
-
-填写预发库连接参数、OSS_REGION、OSS_BUCKET、OSS_STS_ROLE_ARN、OSS_RAM_ACCESSKEY_ID、OSS_RAM_ACCESSKEY_SECRET。实际值只放服务器。确保角色对预发前缀有读写和删除权限。脚本要求以下三项，注意 Node 已导出的环境变量优先于 .env。
-
-```dotenv
-MYSQL_DATABASE=plan_preview
-PORT=3101
-OSS_AVATAR_PREFIX=plan-preview/avatars/
-```
-
-```bash
-bash deploy-preview.sh install
-bash deploy-preview.sh check
-# 首次若显示 Pending migrations，check 返回 2。确认目标库并备份后再执行下一条。
-bash deploy-preview.sh migrate
-bash deploy-preview.sh check
-bash deploy-preview.sh start
-```
-
-start 会在前台监听 127.0.0.1:3101。若用 PM2，改用 pm2 start ./deploy-preview.sh --interpreter bash --name simpleplan-preview -- start 。更新时先备份配置和数据库，停止预发进程，重新解压并安装，按检查结果迁移，再启动。迁移不自动回滚。仅在预发目录执行安装。
-
-配置独立的 HTTPS 域名反代到 127.0.0.1:3101，保留 /v1 路径，头像请求体上限建议 8 MB。用 curl -i https://预发域名/v1/plans 验证未登录返回 401。check 检查表结构及 STS 签名，不上传文件。
-
-客户端使用 eas.json 的 preview 构建配置。在已关联的 EAS 项目 preview 环境设置 EXPO_PUBLIC_API_URL 为预发 HTTPS 地址（不要加 /v1），再从 my-app 执行 eas build --platform android --profile preview。首次关联按 EAS 提示完成。不要将 OSS 或数据库凭据放进客户端。预发 APK 与正式包同包名，建议用独立模拟器。用测试账号验证改名和头像重启后仍可见、计划编辑和排序重启后保留、年度顺序稳定、标签及删除同步、临时断网重试。未同步修改只在内存中，重试成功前不要杀进程。
+- 需要 Linux、Node.js 22.18+、npm、MySQL 8、PM2、Nginx、Bash、flock、curl、ss 和 openssl。使用 root 运行，压缩包只使用自己构建的版本。
+- 在服务器创建 `mkdir -p /root/plan`。把项目根目录的 `deploy-plan.sh` 与两个压缩包放进去。运行 `bash /root/plan/deploy-plan.sh check`。
+- 新环境执行 `bash /root/plan/deploy-plan.sh init /实际的/Soluna/.env`。替换成服务器真实路径。脚本只取 OSS 的五项配置，按提示确认新建 plan_preview 数据库和同名用户并输入 MySQL root 密码。首次初始化会继续完成部署。已有 /opt/simpleplan-preview/server/.env 的预发实例直接运行日常更新命令。
+- 配置保存在 /opt/simpleplan-preview/.env，不随代码替换。后端监听 127.0.0.1:3101，前端在 /var/www/simpleplan-preview，头像使用 plan-preview/avatars/。如检测到其他站点已配置此域名，先核对已有 Nginx 配置。域名需要解析到本机，80 端口需要对外开放。
+- 默认访问 http://plan.luxmist.cn ，仅使用测试账号。打包前可用 PLAN_API_URL 指定 API 地址。切换版本后若健康检查失败，脚本尝试恢复应用文件，数据库迁移不会回滚，请提前备份。脚本不更改系统开机启动配置。
