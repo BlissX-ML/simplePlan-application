@@ -132,6 +132,7 @@ export function EditPlanTagPopup({
 							styles.compactTextarea,
 						]}
 						value={draft.details}
+						maxLength={1000}
 						multiline
 						onChangeText={(details) =>
 							setDraft((current) => ({ ...current, details }))

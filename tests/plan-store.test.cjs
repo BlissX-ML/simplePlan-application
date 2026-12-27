@@ -21,7 +21,11 @@ function load(file) {
 		},
 	}).outputText;
 	const localRequire = (name) =>
-		name.startsWith('@/') ? load(`src/${name.slice(2)}.ts`) : require(name);
+		name === './api'
+			? load('src/utils/api.ts')
+			: name.startsWith('@/')
+				? load(`src/${name.slice(2)}.ts`)
+				: require(name);
 	new Function('require', 'module', 'exports', code)(
 		localRequire,
 		module,
@@ -481,4 +485,84 @@ test('sorting preserves other dates and completed order; category sorting preser
 		'daily',
 	]);
 	assert.equal(usePlanStore.getState().tasksCategory.length, listType.length);
+});
+
+test('server refresh replaces stale tasks, restores sorting and removes deleted entries', () => {
+	const store = usePlanStore.getState();
+	store.addPlan(input(), 9);
+	store.mergeSavedPlans(
+		[1, 2, 3].map((id) => ({ ...input(), id, completed: id === 1 })),
+		{ order: { daily: [1, 3, 2] }, names: { daily: '今天' } },
+	);
+	assert.deepEqual(
+		usePlanStore.getState().tasksCategoryDetail.daily.map((t) => t.id),
+		[3, 2, 1],
+	);
+	assert.equal(usePlanStore.getState().planNames.daily, '今天');
+	store.deletePlan(usePlanStore.getState().tasksCategoryDetail.daily[0]);
+	assert.deepEqual(
+		usePlanStore.getState().tasksCategoryDetail.daily.map((t) => t.id),
+		[2, 1],
+	);
+	store.mergeSavedPlans([]);
+	assert.equal(usePlanStore.getState().tasksCategoryDetail.daily.length, 0);
+});
+test('all four tabs can be rearranged without tasks', () => {
+	const ids = ['life', 'yearly', 'daily', 'monthly'];
+	usePlanStore.getState().saveCategoryOrder(ids);
+	assert.deepEqual(usePlanStore.getState().tasksCategory.slice(0, 4), ids);
+});
+
+test('server changes distinguish new plans, edits, ordering and deletion', () => {
+	const { planChanges } = load('src/utils/plans-api.ts');
+	const store = usePlanStore.getState();
+	store.addPlan(input(), 1);
+	store.addPlan(input(), 2);
+	const initial = usePlanStore.getState();
+	assert.deepEqual(planChanges(initial, store), []);
+	store.toggleTaskCompletion('daily', 1);
+	const checked = usePlanStore.getState();
+	const changes = planChanges(checked, initial);
+	assert.equal(changes[0].payload.completed, true);
+	assert.deepEqual(changes[1].payload.order.daily, [2, 1]);
+	store.deletePlan(checked.tasksCategoryDetail.daily[0]);
+	assert.deepEqual(planChanges(usePlanStore.getState(), checked), [
+		{ path: '2', payload: undefined },
+	]);
+});
+
+test('refresh keeps the original annual timeline order', () => {
+	const store = usePlanStore.getState();
+	store.mergeSavedPlans(
+		[1, 2].map((id) => ({
+			...input(),
+			category: 'yearly',
+			id,
+			completed: id === 1,
+		})),
+	);
+	assert.deepEqual(
+		usePlanStore.getState().tasksCategoryDetail.yearly.map((task) => task.id),
+		[1, 2],
+	);
+});
+test('a rejected change is distinguishable from a temporary server failure', async () => {
+	const api = load('src/utils/api.ts');
+	const { sendChange, RejectedChange } = load('src/utils/plans-api.ts');
+	const original = api.requestApi;
+	try {
+		for (const status of [400, 401, 404, 413, 500]) {
+			api.requestApi = async () => ({
+				ok: false,
+				status,
+				json: async () => ({}),
+			});
+			await assert.rejects(
+				sendChange('test', { path: '1' }),
+				(error) => error instanceof RejectedChange === (status !== 500),
+			);
+		}
+	} finally {
+		api.requestApi = original;
+	}
 });

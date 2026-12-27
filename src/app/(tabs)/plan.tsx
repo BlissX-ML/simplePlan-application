@@ -29,9 +29,9 @@ import { getCurrentDate } from '@/utils/date';
 import { getDateKey, getTasksInPeriod } from '@/utils/plan-date';
 
 export default function Plan() {
-	const [dialog, setDialog] = useState<'add' | 'sort' | 'edit' | 'date' | null>(
-		null,
-	);
+	const [dialog, setDialog] = useState<
+		'add' | 'categories' | 'sort' | 'edit' | 'date' | null
+	>(null);
 	const [draftName, setDraftName] = useState('');
 	const [editingTask, setEditingTask] = useState<Task | null>(null);
 	const [hiddenCompleted, setHiddenCompleted] = useState<
@@ -97,13 +97,20 @@ export default function Plan() {
 		yearly: '选择年份',
 		life: '',
 	}[category];
-	const left = planTabs.map(({ value }) => ({
+	const orderedTabs = [...planTabs].sort(
+		(a, b) =>
+			store.tasksCategory.indexOf(a.value) -
+			store.tasksCategory.indexOf(b.value),
+	);
+	const left = orderedTabs.map(({ value }) => ({
 		label: store.planNames[value],
 		icon: { daily: '▦', monthly: '▤', yearly: '◇', life: '☆' }[value],
 		selected: category === value,
 		onPress: () => store.setPlanTab(value),
 	}));
 	const right = [
+		{ label: '调整分类顺序', onPress: () => setDialog('categories') },
+		{ label: '刷新计划', onPress: () => void loadPlans() },
 		{
 			label: '编辑',
 			onPress: () => {
@@ -253,6 +260,21 @@ export default function Plan() {
 					initialDate={dateKey}
 					onSave={finishAdd}
 					onClose={closeDialog}
+				/>
+			) : null}
+			{dialog === 'categories' ? (
+				<SortPopup
+					title="调整分类顺序"
+					items={orderedTabs.map(({ value }) => ({
+						id: value,
+						label: store.planNames[value],
+						locked: false,
+					}))}
+					onClose={closeDialog}
+					onConfirm={(ids) => {
+						store.saveCategoryOrder(ids);
+						closeDialog();
+					}}
 				/>
 			) : null}
 			{dialog === 'sort' ? (

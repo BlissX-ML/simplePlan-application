@@ -24,6 +24,7 @@ tar -czf "$temporary" \
   server/package.json \
   server/package-lock.json \
   server/.env.example \
+  server/deploy-preview.sh \
   server/README.md
 
 mv -f -- "$temporary" "$archive"

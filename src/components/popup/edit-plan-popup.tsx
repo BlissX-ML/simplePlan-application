@@ -1,3 +1,4 @@
+import { DeletePlan } from './delete-plan';
 import { useState } from 'react';
 import { Text, TextInput, View } from 'react-native';
 import { usePlanStore } from '@/stores/plan';
@@ -77,6 +78,10 @@ export function EditPlanPopup({
 					</Text>
 				) : null}
 			</View>
+			<DeletePlan
+				task={task}
+				onClose={onClose}
+			/>
 		</Popup>
 	);
 }

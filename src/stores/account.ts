@@ -3,8 +3,37 @@ import { Platform } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 import { parseProfile, type Profile } from '@/utils/account';
 import { restoreLogin, type Session } from '@/utils/login';
-import { fetchPlans } from '@/utils/plans-api';
+import {
+	fetchPlans,
+	planChanges,
+	sendChange,
+	RejectedChange,
+} from '@/utils/plans-api';
 import { usePlanStore } from './plan';
+
+let applying = false;
+let revision = 0;
+let pending = Promise.resolve();
+const unsaved = new Map<string, ReturnType<typeof planChanges>[number]>();
+async function flush(token: string) {
+	let rejected: RejectedChange | undefined;
+	for (const [key, change] of unsaved) {
+		if (useAccountStore.getState().session?.accessToken !== token) return;
+		try {
+			await sendChange(token, change);
+		} catch (error) {
+			if (!(error instanceof RejectedChange)) throw error;
+			rejected = error;
+		}
+		if (unsaved.get(key) === change) unsaved.delete(key);
+	}
+	if (rejected) throw rejected;
+}
+export function syncPlans(token: string) {
+	const operation = pending.then(() => flush(token));
+	pending = operation.catch(() => {});
+	return operation;
+}
 
 const tokenKey = 'account-session';
 
@@ -67,9 +96,21 @@ export const useAccountStore = create<AccountStore>((set, get) => ({
 
 		usePlanStore.setState({ loadingPlans: true, plansError: null });
 		try {
-			const tasks = await fetchPlans(accessToken);
+			await syncPlans(accessToken);
 			if (get().session?.accessToken !== accessToken) return;
-			usePlanStore.getState().mergeSavedPlans(tasks);
+			const version = revision;
+			const { tasks, preferences } = await fetchPlans(accessToken);
+			if (version !== revision && get().session?.accessToken === accessToken) {
+				usePlanStore.setState({ loadingPlans: false });
+				return get().loadPlans();
+			}
+			if (get().session?.accessToken !== accessToken) return;
+			applying = true;
+			try {
+				usePlanStore.getState().mergeSavedPlans(tasks, preferences);
+			} finally {
+				applying = false;
+			}
 			usePlanStore.setState({ loadingPlans: false });
 		} catch (error) {
 			if (get().session?.accessToken !== accessToken) return;
@@ -88,8 +129,10 @@ export const useAccountStore = create<AccountStore>((set, get) => ({
 		try {
 			if (Platform.OS !== 'web') await SecureStore.deleteItemAsync(tokenKey);
 		} finally {
-			usePlanStore.setState(usePlanStore.getInitialState(), true);
+			unsaved.clear();
 			set({ session: null });
+			revision++;
+			usePlanStore.setState(usePlanStore.getInitialState(), true);
 		}
 	},
 	updateProfile: (accessToken, profile) => {
@@ -100,3 +143,34 @@ export const useAccountStore = create<AccountStore>((set, get) => ({
 		);
 	},
 }));
+
+// Serialize writes so a slow response cannot overwrite a later edit.
+usePlanStore.subscribe((state, previous) => {
+	const token = useAccountStore.getState().session?.accessToken;
+	if (!token || applying) return;
+	if (
+		state.tasksCategoryDetail === previous.tasksCategoryDetail &&
+		state.planNames === previous.planNames &&
+		state.tasksCategory === previous.tasksCategory
+	)
+		return;
+	revision++;
+	const changes = planChanges(state, previous);
+	if (!changes.length) return;
+	for (const change of changes) {
+		// Keep only the latest version of a task. Preference patches are incremental.
+		const key =
+			change.path === 'preferences' ? 'preferences-' + revision : change.path;
+		unsaved.set(key, change);
+	}
+	void syncPlans(token).catch((error) => {
+		if (useAccountStore.getState().session?.accessToken !== token) return;
+		usePlanStore.setState({
+			plansError:
+				error instanceof RejectedChange
+					? error.message + ' 此次修改未保存，点击重载。'
+					: (error instanceof Error ? error.message : '保存失败。') +
+						' 有修改未同步，请在退出前重试。',
+		});
+	});
+});

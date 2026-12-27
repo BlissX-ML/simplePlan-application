@@ -36,6 +36,11 @@ export type Task = PlanInput & {
 	completedOn?: string;
 };
 export type TaskGroups = Record<PlanCategory, Task[]>;
+export type PlanPreferences = {
+	categories?: PlanCategory[];
+	names?: Partial<Record<PlanTab, string>>;
+	order?: Partial<Record<PlanTab, number[]>>;
+};
 export type PlanStore = {
 	selectedDate: CalendarDate;
 	planDate: CalendarDate;
@@ -48,7 +53,8 @@ export type PlanStore = {
 	setSelectedDate: (date: CalendarDate) => void;
 	setPlanDate: (date: CalendarDate) => void;
 	addPlan: (input: PlanInput, savedId?: number) => string | null;
-	mergeSavedPlans: (tasks: Task[]) => void;
+	deletePlan: (task: Task) => void;
+	mergeSavedPlans: (tasks: Task[], preferences?: PlanPreferences) => void;
 	loadingPlans: boolean;
 	plansError: string | null;
 	updateChecklistPlan: (

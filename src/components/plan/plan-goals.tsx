@@ -175,6 +175,21 @@ export function PlanGoals({
 								</Text>
 							</Pressable>
 						) : null}
+						{!timeline && (task.tags?.length ?? 0) < 50 ? (
+							<Pressable
+								accessibilityRole="button"
+								onPress={() => {
+									setDetail({
+										taskId: task.id,
+										index: task.tags?.length ?? 0,
+										tag: { label: '', details: '' },
+									});
+									setEditing(true);
+								}}
+							>
+								<Text style={styles.goalYear}>＋ 添加标签</Text>
+							</Pressable>
+						) : null}
 						{!timeline && task.tags?.length ? (
 							<View style={styles.tagRow}>
 								{task.tags.map((tag, index) => {
@@ -200,7 +215,7 @@ export function PlanGoals({
 			{detail && editing ? (
 				<EditPlanTagPopup
 					tag={detail.tag}
-					onClose={() => setEditing(false)}
+					onClose={() => (detail.tag.label ? setEditing(false) : closeTag())}
 					onSave={(updated) => {
 						updateGoalTag(detail.taskId, detail.index, updated);
 						closeTag();

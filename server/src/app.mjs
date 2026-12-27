@@ -3,7 +3,7 @@ import express from 'express';
 import multer from 'multer';
 import { isPhone } from './login.mjs';
 import { PASSWORD_RULE, validNewPassword } from './password-policy.mjs';
-import { parseNewPlan } from './plans.mjs';
+import { parseNewPlan, parseUpdate, validPreferences } from './plans.mjs';
 
 const acceptsPassword = (value) =>
 	typeof value === 'string' && value.length > 0 && value.length <= 128;
@@ -52,7 +52,7 @@ export function createApp({ accounts, avatars, login, plans }) {
 			phone: user.phone,
 			email: user.email,
 			avatarUri: user.avatar_key
-				? await avatars.readUrl(user.avatar_key)
+				? await avatars.readUrl(user.avatar_key).catch(() => undefined)
 				: undefined,
 		};
 	}
@@ -125,9 +125,44 @@ export function createApp({ accounts, avatars, login, plans }) {
 		res.sendStatus(204);
 	});
 
-	app.get('/v1/plans', authenticate, async (_req, res) => {
+	app.patch(
+		'/v1/plans/preferences',
+		authenticate,
+		express.json({ limit: '512kb' }),
+		async (req, res) => {
+			if (!validPreferences(req.body)) return res.sendStatus(400);
+			await plans.configure(res.locals.account.id, req.body);
+			res.sendStatus(204);
+		},
+	);
+	app.patch(
+		'/v1/plans/:id',
+		authenticate,
+		express.json({ limit: '256kb' }),
+		async (req, res) => {
+			const id = Number(req.params.id),
+				task = parseUpdate(req.body);
+			if (!Number.isSafeInteger(id) || id <= 0 || !task)
+				return res.status(400).json({ message: '请检查计划内容和日期。' });
+			const found = await plans.update(res.locals.account.id, id, task);
+			res.sendStatus(found ? 204 : 404);
+		},
+	);
+	app.delete('/v1/plans/:id', authenticate, async (req, res) => {
+		const id = Number(req.params.id);
+		if (!Number.isSafeInteger(id) || id <= 0) return res.sendStatus(400);
+		await plans.remove(res.locals.account.id, id);
+		res.sendStatus(204);
+	});
+	app.get('/v1/plans', authenticate, async (req, res) => {
 		const saved = await plans.list(res.locals.account.id);
-		res.set('Cache-Control', 'no-store').json(saved);
+		res.set('Cache-Control', 'no-store');
+		if (req.query.sync === '1')
+			return res.json({
+				tasks: saved,
+				preferences: await plans.preferences(res.locals.account.id),
+			});
+		res.json(saved);
 	});
 
 	app.post(
@@ -181,7 +216,7 @@ export function createApp({ accounts, avatars, login, plans }) {
 				return res.status(400).json({ message: '账户资料格式不正确。' });
 			}
 			if (phone !== verifiedPhone)
-				return res.status(409).json({ message: '请先验证新手机号。' });
+				return res.status(409).json({ message: '暂不支持修改登录手机号。' });
 
 			const kind = req.file ? getAvatarType(req.file.buffer) : null;
 			if (req.file && !kind)
@@ -215,8 +250,11 @@ export function createApp({ accounts, avatars, login, plans }) {
 	);
 
 	app.use((error, req, res, _next) => {
-		if (req.path === '/v1/plans') {
-			const needsMigration = error.code === 'ER_NO_SUCH_TABLE';
+		if (req.path.startsWith('/v1/plans')) {
+			const needsMigration = [
+				'ER_NO_SUCH_TABLE',
+				'ER_BAD_FIELD_ERROR',
+			].includes(error.code);
 			const status = needsMigration ? 503 : (error.status ?? 500);
 			if (status >= 500)
 				console.error('Plan request failed', error.code ?? error.name);

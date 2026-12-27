@@ -15,7 +15,7 @@ import { ChangePasswordDialog } from '@/components/account/change-password-dialo
 import { ProfileAvatar } from '@/components/account/profile-avatar';
 import { Popup } from '@/components/popup/popup';
 import { styles } from '@/styles';
-import { useAccountStore } from '@/stores/account';
+import { syncPlans, useAccountStore } from '@/stores/account';
 import { logoutAccount, type Profile } from '@/utils/account';
 
 const initialProfile: Profile = { nickname: '计划用户', phone: '', email: '' };
@@ -84,7 +84,10 @@ export default function MeScreen() {
 		setLogoutPending(true);
 		setLogoutError(null);
 		try {
-			if (session) await logoutAccount(session.accessToken);
+			if (session) {
+				await syncPlans(session.accessToken);
+				await logoutAccount(session.accessToken);
+			}
 			await clearSession();
 			close();
 		} catch (error) {

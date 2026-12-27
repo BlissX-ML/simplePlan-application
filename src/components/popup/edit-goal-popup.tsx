@@ -1,3 +1,4 @@
+import { DeletePlan } from './delete-plan';
 import { useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { Dropdown } from 'react-native-element-dropdown';
@@ -76,6 +77,7 @@ export function EditGoalPopup({
 				<TextInput
 					style={[styles.input, styles.textarea]}
 					accessibilityLabel="说明"
+					maxLength={1000}
 					value={notes}
 					onChangeText={setNotes}
 					multiline
@@ -158,6 +160,10 @@ export function EditGoalPopup({
 					{error}
 				</Text>
 			) : null}
+			<DeletePlan
+				task={task}
+				onClose={onClose}
+			/>
 		</Popup>
 	);
 }

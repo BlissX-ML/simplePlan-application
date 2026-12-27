@@ -3,6 +3,7 @@ import dayjs from 'dayjs';
 import type {
 	PlanCategory,
 	PlanInput,
+	PlanPreferences,
 	PlanStatus,
 	PlanTag,
 	PlanStore,
@@ -61,20 +62,24 @@ export const usePlanStore = create<PlanStore>((set, get) => {
 		return null;
 	}
 
-	function mergeSavedPlans(tasks: Task[]) {
-		set(({ tasksCategoryDetail: current }) => {
-			const tasksCategoryDetail = createTaskGroups();
-			for (const { value } of listType) {
-				const existing = current[value];
-				const known = new Set(existing.map((task) => task.id));
-				tasksCategoryDetail[value] = [
-					...tasks.filter(
-						(task) => task.category === value && !known.has(task.id),
-					),
-					...existing,
-				];
-			}
-			return { tasksCategoryDetail };
+	function mergeSavedPlans(tasks: Task[], preferences: PlanPreferences = {}) {
+		const groups = createTaskGroups();
+		for (const task of tasks) groups[task.category].push(task);
+		for (const value of ['daily', 'monthly'] as const) {
+			const ranks = new Map(
+				preferences.order?.[value]?.map((id, i) => [id, i]),
+			);
+			groups[value].sort(
+				(a, b) =>
+					Number(a.completed) - Number(b.completed) ||
+					(ranks.get(a.id) ?? Infinity) - (ranks.get(b.id) ?? Infinity),
+			);
+		}
+		const defaults = usePlanStore.getInitialState();
+		set({
+			tasksCategoryDetail: groups,
+			tasksCategory: preferences.categories ?? defaults.tasksCategory,
+			planNames: { ...defaults.planNames, ...preferences.names },
 		});
 	}
 
@@ -152,14 +157,16 @@ export const usePlanStore = create<PlanStore>((set, get) => {
 			tasksCategoryDetail: {
 				...state.tasksCategoryDetail,
 				life: state.tasksCategoryDetail.life.map((task) =>
-					task.id === taskId && task.tags?.[tagIndex]
+					task.id === taskId &&
+					tagIndex >= 0 &&
+					tagIndex <= (task.tags?.length ?? 0)
 						? {
 								...task,
-								tags: task.tags.map((item, index) =>
-									index === tagIndex
-										? { ...tag, label, details: tag.details.trim() }
-										: item,
-								),
+								tags: [
+									...(task.tags ?? []).slice(0, tagIndex),
+									{ ...tag, label, details: tag.details.trim() },
+									...(task.tags ?? []).slice(tagIndex + 1),
+								],
 							}
 						: task,
 				),
@@ -238,9 +245,13 @@ export const usePlanStore = create<PlanStore>((set, get) => {
 			state.tasksCategoryDetail,
 			getDateKey(state.planDate),
 		);
-		const visibleCategories = state.tasksCategory.filter(
-			(category) => dateTasks[category].length > 0,
-		);
+		const visibleCategories =
+			ids.length === planTabs.length &&
+			planTabs.every((tab) => ids.includes(tab.value))
+				? planTabs.map((tab) => tab.value)
+				: state.tasksCategory.filter(
+						(category) => dateTasks[category].length > 0,
+					);
 		if (ids.length !== visibleCategories.length) return;
 
 		const sortedCategories: PlanCategory[] = [];
@@ -305,6 +316,13 @@ export const usePlanStore = create<PlanStore>((set, get) => {
 		loadingPlans: false,
 		plansError: null,
 		mergeSavedPlans,
+		deletePlan: ({ id, category }) =>
+			set(({ tasksCategoryDetail: groups }) => ({
+				tasksCategoryDetail: {
+					...groups,
+					[category]: groups[category].filter((task) => task.id !== id),
+				},
+			})),
 		setSelectedDate: (date) => set({ selectedDate: date }),
 		setPlanDate: (date) => set({ planDate: date }),
 		addPlan,

@@ -84,7 +84,7 @@ export async function saveAccountProfile(
 		.finally(() => clearTimeout(timeout));
 	if (response.status === 401) throw new Error('登录已失效，请重新登录。');
 	if (response.status === 403 || response.status === 409) {
-		throw new Error('手机号无法更新，请先完成新号码验证。');
+		throw new Error('暂不支持修改登录手机号。');
 	}
 	if (response.status === 413) throw new Error('头像不能超过 5 MB。');
 	if (response.status === 415)

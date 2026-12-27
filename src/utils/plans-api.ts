@@ -1,5 +1,5 @@
 import { planTabs } from '@/constants/plan';
-import type { PlanInput, Task } from '@/type/plan';
+import type { PlanInput, Task, PlanPreferences, PlanStore } from '@/type/plan';
 import { requestApi } from './api';
 
 function readTask(value: unknown): Task {
@@ -20,7 +20,7 @@ function readTask(value: unknown): Task {
 
 async function requestPlans(accessToken: string, body?: string) {
 	const response = await requestApi(
-		'/v1/plans',
+		body === undefined ? '/v1/plans?sync=1' : '/v1/plans',
 		{
 			method: body === undefined ? 'GET' : 'POST',
 			headers: {
@@ -45,8 +45,12 @@ async function requestPlans(accessToken: string, body?: string) {
 
 export async function fetchPlans(accessToken: string) {
 	const data = await requestPlans(accessToken);
-	if (!Array.isArray(data)) throw new Error('计划服务返回的资料不完整。');
-	return data.map(readTask);
+	if (!Array.isArray(data?.tasks))
+		throw new Error('计划服务返回的资料不完整。');
+	return {
+		tasks: data.tasks.map(readTask) as Task[],
+		preferences: data.preferences as PlanPreferences,
+	};
 }
 
 export async function saveNewPlan(
@@ -57,4 +61,65 @@ export async function saveNewPlan(
 	return readTask(
 		await requestPlans(accessToken, JSON.stringify({ ...input, requestId })),
 	);
+}
+
+export function planChanges(state: PlanStore, previous: PlanStore) {
+	const changes: { path: string; payload?: Task | PlanPreferences }[] = [];
+	const preferences: PlanPreferences = {};
+	if (state.tasksCategory !== previous.tasksCategory)
+		preferences.categories = state.tasksCategory;
+	for (const { value } of planTabs) {
+		if (state.planNames[value] !== previous.planNames[value]) {
+			(preferences.names ??= {})[value] = state.planNames[value];
+		}
+		const tasks = state.tasksCategoryDetail[value],
+			before = previous.tasksCategoryDetail[value];
+		if (tasks === before) continue;
+		const current = new Map(tasks.map((task) => [task.id, task]));
+		let edited = false;
+		for (const old of before) {
+			const task = current.get(old.id);
+			if (task === old) continue;
+			changes.push({ path: String(old.id), payload: task });
+			edited = true;
+		}
+		// New tasks have already been inserted by POST. Persist explicit reordering.
+		if (
+			tasks.length === before.length &&
+			tasks.some((task, i) => task.id !== before[i].id) &&
+			(!edited || value === 'daily' || value === 'monthly')
+		) {
+			(preferences.order ??= {})[value] = tasks.map((task) => task.id);
+		}
+	}
+	if (Object.keys(preferences).length)
+		changes.push({ path: 'preferences', payload: preferences });
+	return changes;
+}
+export class RejectedChange extends Error {}
+export async function sendChange(
+	token: string,
+	change: ReturnType<typeof planChanges>[number],
+) {
+	const response = await requestApi(
+		'/v1/plans/' + change.path,
+		{
+			method: change.payload ? 'PATCH' : 'DELETE',
+			headers: {
+				Authorization: 'Bearer ' + token,
+				'Content-Type': 'application/json',
+			},
+			body: JSON.stringify(change.payload),
+		},
+		'计划',
+	);
+	if (response.status === 401)
+		throw new RejectedChange('登录已失效，请重新登录。');
+	if ([400, 404, 413, 422].includes(response.status)) {
+		throw new RejectedChange(
+			(await response.json().catch(() => null))?.message ??
+				'服务器未接受此修改，请刷新计划。',
+		);
+	}
+	if (!response.ok) throw new Error('计划同步失败。');
 }

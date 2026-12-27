@@ -1,6 +1,6 @@
 import * as SplashScreen from 'expo-splash-screen';
 import { Stack } from 'expo-router';
-import { ActivityIndicator, View } from 'react-native';
+import { AppState, ActivityIndicator, View } from 'react-native';
 import { useEffect } from 'react';
 
 import { AnimatedSplashOverlay } from '@/components/animated-icon/animated-icon';
@@ -22,7 +22,12 @@ export default function RootLayout() {
 		void restore();
 	}, [restore]);
 	useEffect(() => {
-		if (accessToken) void loadPlans();
+		if (!accessToken) return;
+		void loadPlans();
+		const listener = AppState.addEventListener('change', (status) => {
+			if (status === 'active') void loadPlans();
+		});
+		return () => listener.remove();
 	}, [accessToken, loadPlans]);
 
 	return (

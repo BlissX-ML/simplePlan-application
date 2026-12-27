@@ -102,14 +102,6 @@ export default function LoginScreen() {
 						>
 							<Text style={styles.linkText}>注册账户</Text>
 						</Pressable>
-						<Pressable
-							disabled={pending}
-							style={styles.link}
-							onPress={() => setDialog('recover')}
-							accessibilityRole="button"
-						>
-							<Text style={styles.linkText}>忘记密码</Text>
-						</Pressable>
 					</View>
 				</View>
 			</ScrollView>

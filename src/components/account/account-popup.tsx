@@ -111,18 +111,11 @@ export function AccountPopup({
 				/>
 			</View>
 			<View style={popupStyles.field}>
-				<Text style={popupStyles.label}>手机号</Text>
+				<Text style={popupStyles.label}>登录手机号（暂不支持修改）</Text>
 				<TextInput
 					accessibilityLabel="手机号"
-					autoComplete="tel"
-					keyboardType="phone-pad"
 					value={draft.phone}
-					placeholder="请输入手机号"
-					maxLength={11}
-					editable={!saving}
-					onChangeText={(phone) =>
-						setDraft((current) => ({ ...current, phone }))
-					}
+					editable={false}
 					style={popupStyles.input}
 				/>
 			</View>

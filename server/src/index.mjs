@@ -1,22 +1,10 @@
-import { randomUUID } from 'node:crypto';
-import OSS from 'ali-oss';
-import { createDatabase, required } from './database.mjs';
+import { createAvatars, avatarConfig } from './avatars.mjs';
+import { createDatabase } from './database.mjs';
 import { createApp } from './app.mjs';
 import { createLogin } from './login.mjs';
 import { createPlans } from './plans.mjs';
 
 const pool = createDatabase();
-const oss = process.env.OSS_BUCKET
-	? new OSS({
-			region: required('OSS_REGION'),
-			bucket: required('OSS_BUCKET'),
-			accessKeyId: required('OSS_ACCESS_KEY_ID'),
-			accessKeySecret: required('OSS_ACCESS_KEY_SECRET'),
-			authorizationV4: true,
-			secure: true,
-		})
-	: null;
-
 const accounts = {
 	async revoke(tokenHash) {
 		await pool.execute('DELETE FROM sessions WHERE token_hash = UNHEX(?)', [
@@ -64,21 +52,7 @@ const accounts = {
 	},
 };
 
-const avatars = {
-	async put(id, bytes, kind) {
-		if (!oss)
-			throw Object.assign(new Error('OSS not configured'), { status: 503 });
-		const key = `avatars/${id}/${randomUUID()}.${kind.name}`;
-		const result = await oss.put(key, bytes, {
-			mime: kind.mime,
-			headers: { 'x-oss-object-acl': 'private' },
-		});
-		return { key, url: result.url };
-	},
-	readUrl: (key) => oss?.signatureUrlV4('GET', 3600, {}, key),
-	remove: (key) => oss?.delete(key),
-};
-
+const avatars = createAvatars(avatarConfig());
 const login = createLogin({ pool });
 const plans = createPlans({ pool });
 await pool.query('SELECT 1');
