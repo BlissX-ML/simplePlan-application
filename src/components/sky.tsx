@@ -13,6 +13,7 @@ const icons = {
 	houseOn: require('@/assets/icons/sky/houseOn.png'),
 	list: require('@/assets/icons/sky/list.png'),
 	listOn: require('@/assets/icons/sky/listOn.png'),
+	more: require('@/assets/icons/sky/more.png'),
 	pencil: require('@/assets/icons/sky/pencil.png'),
 	pin: require('@/assets/icons/sky/pin.png'),
 	right: require('@/assets/icons/sky/right.png'),
@@ -54,11 +55,8 @@ export function SkyHeader({
 				marginHorizontal: -16,
 				marginTop: -16,
 				backgroundColor: '#dcefff',
-				paddingTop: top,
-				paddingHorizontal: 23,
 				height: top + 132,
-				justifyContent: 'center',
-				paddingBottom: 14,
+				overflow: 'hidden',
 			}}
 		>
 			<Image
@@ -76,22 +74,32 @@ export function SkyHeader({
 					]}
 				/>
 			) : null}
-			<Text
-				numberOfLines={1}
+			<View
 				style={{
-					maxWidth: '65%',
-					fontSize: 25,
-					fontWeight: '700',
-					color: '#172943',
+					flex: 1,
+					paddingTop: top,
+					paddingHorizontal: 23,
+					paddingBottom: 14,
+					justifyContent: 'center',
 				}}
 			>
-				{title}
-			</Text>
-			{subtitle ? (
-				<Text style={{ marginTop: 7, fontSize: 14, color: '#334f70' }}>
-					{subtitle}
+				<Text
+					numberOfLines={1}
+					style={{
+						maxWidth: '65%',
+						fontSize: 25,
+						fontWeight: '700',
+						color: '#172943',
+					}}
+				>
+					{title}
 				</Text>
-			) : null}
+				{subtitle ? (
+					<Text style={{ marginTop: 7, fontSize: 14, color: '#334f70' }}>
+						{subtitle}
+					</Text>
+				) : null}
+			</View>
 		</View>
 	);
 }

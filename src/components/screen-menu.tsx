@@ -69,7 +69,10 @@ export function ScreenMenu({
 						onPress={() => setOpen(true)}
 						style={styles.button}
 					>
-						<Text style={{ fontSize: 19, color: '#172943' }}>•••</Text>
+						<Icon
+							name="more"
+							size={24}
+						/>
 					</Pressable>
 				</View>
 				<View style={{ flexDirection: 'row', paddingTop: 8 }}>

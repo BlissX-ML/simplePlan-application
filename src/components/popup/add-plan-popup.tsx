@@ -3,7 +3,6 @@ import { getCurrentDate } from '@/utils/date';
 import { getDateKey, validatePlanInput } from '@/utils/plan-date';
 import { useRef, useState } from 'react';
 import dayjs from 'dayjs';
-import { Dropdown } from 'react-native-element-dropdown';
 import { Keyboard, Pressable, Text, TextInput, View } from 'react-native';
 import { planTabs } from '@/constants/plan';
 import { useAccountStore } from '@/stores/account';
@@ -29,6 +28,7 @@ export function AddPlanPopup({
 }: Props) {
 	const addPlan = usePlanStore((state) => state.addPlan);
 	const planNames = usePlanStore((state) => state.planNames);
+	const [typeOpen, setTypeOpen] = useState(false);
 	const [dateOpen, setDateOpen] = useState(false);
 	const [category, setCategory] = useState(initialCategory);
 	const [date, setDate] = useState(initialDate);
@@ -146,38 +146,89 @@ export function AddPlanPopup({
 					accessibilityLabel="备注"
 				/>
 			</View>
-			<View style={styles.optionLine}>
+
+			<Pressable
+				accessibilityRole="button"
+				accessibilityLabel="计划类型"
+				accessibilityValue={{ text: planNames[category] }}
+				disabled={pending}
+				onPress={() => {
+					Keyboard.dismiss();
+					setTypeOpen(true);
+				}}
+				style={styles.optionLine}
+			>
 				<Icon
 					name="type"
 					size={21}
 					color="#51647d"
 				/>
 				<Text style={styles.label}>计划类型</Text>
-				<Dropdown
-					data={planTabs.map(({ value }) => ({
-						value,
-						label: planNames[value],
-					}))}
-					labelField="label"
-					valueField="value"
-					value={category}
-					disable={pending}
-					onChange={(item) => setCategory(item.value)}
-					onFocus={Keyboard.dismiss}
-					dropdownPosition="auto"
-					maxHeight={240}
-					style={{ flex: 1, minHeight: 48 }}
-					containerStyle={styles.dropdownList}
-					selectedTextStyle={[
-						styles.dropdownText,
-						{ textAlign: 'right', paddingRight: 8, color: '#2866e8' },
-					]}
-					itemTextStyle={styles.dropdownText}
-					itemContainerStyle={styles.dropdownItem}
-					activeColor="#edf2f9"
-					accessibilityLabel="计划类型"
+				<Text
+					numberOfLines={1}
+					style={{ flex: 1, textAlign: 'right', color: '#2866e8' }}
+				>
+					{planNames[category]}
+				</Text>
+				<Icon
+					name="right"
+					size={17}
+					color="#51647d"
 				/>
-			</View>
+			</Pressable>
+			{typeOpen ? (
+				<Popup
+					title="选择计划类型"
+					autoHeight
+					animationType="slide"
+					onClose={() => setTypeOpen(false)}
+				>
+					<View style={{ gap: 4 }}>
+						{planTabs.map(({ value }) => {
+							const selected = value === category;
+							return (
+								<Pressable
+									key={value}
+									accessibilityRole="radio"
+									accessibilityState={{ checked: selected }}
+									onPress={() => {
+										setCategory(value);
+										setTypeOpen(false);
+									}}
+									style={({ pressed }) => [
+										styles.optionLine,
+										{
+											minHeight: 52,
+											paddingHorizontal: 16,
+											borderRadius: 14,
+											backgroundColor:
+												selected || pressed ? '#edf4ff' : 'transparent',
+										},
+									]}
+								>
+									<Text
+										style={{
+											flex: 1,
+											fontSize: 16,
+											color: selected ? '#2866e8' : '#384456',
+										}}
+									>
+										{planNames[value]}
+									</Text>
+									{selected ? (
+										<Icon
+											name="check"
+											size={20}
+											color="#2866e8"
+										/>
+									) : null}
+								</Pressable>
+							);
+						})}
+					</View>
+				</Popup>
+			) : null}
+
 			<Pressable
 				accessibilityRole="button"
 				disabled={pending}

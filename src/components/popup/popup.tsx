@@ -28,6 +28,7 @@ export function Popup({
 	scroll = true,
 	topGap,
 	autoHeight = false,
+	animationType = 'fade',
 }: PopupProps) {
 	const { height } = useWindowDimensions();
 	const insets = useSafeAreaInsets();
@@ -55,7 +56,7 @@ export function Popup({
 		<Modal
 			transparent
 			statusBarTranslucent
-			animationType="fade"
+			animationType={animationType}
 			onRequestClose={onClose}
 		>
 			<GestureHandlerRootView style={styles.overlay}>
@@ -114,14 +115,16 @@ export function Popup({
 						) : (
 							<View style={bodyStyle}>{children}</View>
 						)}
-						<Pressable
-							onPress={onConfirm}
-							disabled={disabled}
-							style={[styles.confirmButton, disabled && styles.disabled]}
-							accessibilityRole="button"
-						>
-							<Text style={styles.confirmText}>{confirmText}</Text>
-						</Pressable>
+						{onConfirm ? (
+							<Pressable
+								onPress={onConfirm}
+								disabled={disabled}
+								style={[styles.confirmButton, disabled && styles.disabled]}
+								accessibilityRole="button"
+							>
+								<Text style={styles.confirmText}>{confirmText}</Text>
+							</Pressable>
+						) : null}
 					</View>
 				</KeyboardAvoidingView>
 			</GestureHandlerRootView>

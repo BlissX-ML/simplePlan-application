@@ -4,7 +4,8 @@ export type PopupProps = {
 	title: string;
 	children: ReactNode;
 	onClose: () => void;
-	onConfirm: () => void;
+	onConfirm?: () => void;
+	animationType?: 'fade' | 'slide';
 	confirmText?: string;
 	disabled?: boolean;
 	scroll?: boolean;
