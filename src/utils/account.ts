@@ -151,7 +151,9 @@ export function parseProfile(saved: unknown): Profile {
 		phone: saved.phone,
 		email: saved.email ?? '',
 		avatarUri:
-			'avatarUri' in saved && typeof saved.avatarUri === 'string'
+			'avatarUri' in saved &&
+			typeof saved.avatarUri === 'string' &&
+			/^\/v1\/me\/avatar\?v=[a-f0-9]{24}$/.test(saved.avatarUri)
 				? saved.avatarUri
 				: undefined,
 	});

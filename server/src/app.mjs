@@ -69,7 +69,11 @@ export function createApp({ accounts, avatars, login, plans }) {
 			tags: user.tags ?? '',
 			region: user.region ?? '',
 			avatarUri: user.avatar_key
-				? await avatars.readUrl(user.avatar_key).catch(() => undefined)
+				? '/v1/me/avatar?v=' +
+					createHash('sha256')
+						.update(user.avatar_key)
+						.digest('hex')
+						.slice(0, 24)
 				: undefined,
 		};
 	}
@@ -135,6 +139,23 @@ export function createApp({ accounts, avatars, login, plans }) {
 		},
 	);
 
+	app.get('/v1/me/avatar', authenticate, async (_req, res) => {
+		res.set({
+			'Cache-Control': 'private, no-store',
+			'X-Content-Type-Options': 'nosniff',
+		});
+		const { id, avatar_key: key } = res.locals.account;
+		if (!key) return res.sendStatus(404);
+		try {
+			const bytes = await avatars.read(id, key);
+			const kind = bytes && getAvatarType(bytes);
+			if (!kind) return res.sendStatus(404);
+			return res.type(kind.mime).send(bytes);
+		} catch (error) {
+			console.error('Avatar read failed', error.code ?? error.name);
+			return res.sendStatus(error.status === 404 ? 404 : 502);
+		}
+	});
 	app.get('/v1/me', authenticate, async (_req, res) => {
 		res
 			.set('Cache-Control', 'no-store')

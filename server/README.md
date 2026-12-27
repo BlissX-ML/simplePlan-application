@@ -42,7 +42,7 @@ npm run account:set-password -- 你的11位手机号
 
 `GET /v1/me`、`PATCH /v1/me` 和 `POST /v1/logout` 使用 Bearer 会话。
 
-头像支持 JPEG、PNG 和 WebP，最大 5 MB。数据库中的 `users.avatar_url` 是 OSS 对象地址，API 返回给 App 的 `avatarUri` 是临时签名地址。签名过期后可以通过 `GET /v1/me` 获取新的地址。
+头像支持 JPEG、PNG 和 WebP，最大 5 MB。数据库中的 `users.avatar_url` 是 OSS 对象地址，API 只返回带版本号的站内头像路径。GET /v1/me/avatar 使用 Bearer 会话鉴权，仅返回当前用户的图片。
 
 ## 计划
 

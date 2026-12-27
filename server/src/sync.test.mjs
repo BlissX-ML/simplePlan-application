@@ -47,6 +47,9 @@ test('private uploads use the Plan prefix, share STS and leave unrelated keys al
 		async delete(key) {
 			deleted.push(key);
 		}
+		async get(key) {
+			return { content: Buffer.from(key) };
+		}
 		async signatureUrlV4(method, seconds, opts, key) {
 			assert.ok(seconds > 0 && seconds < 3600);
 			return key;
@@ -62,6 +65,13 @@ test('private uploads use the Plan prefix, share STS and leave unrelated keys al
 	});
 	assert.ok(key.startsWith('plan/avatars/3/'));
 	assert.equal(await api.readUrl(key), key);
+	assert.equal((await api.read(3, key)).toString(), key);
+	assert.equal(await api.read(4, key), undefined);
+	assert.equal(await api.read(3, 'plan/avatars/3/../4/photo.jpg'), undefined);
+	assert.equal(
+		await api.read(3, 'plan-preview/avatars/3/photo.jpg'),
+		undefined,
+	);
 	await api.remove('other/image.png');
 	await api.remove(key);
 	assert.deepEqual(deleted, [key]);

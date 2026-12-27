@@ -1,6 +1,6 @@
-import { useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useAccountStore } from '@/stores/account';
-import { restoreLogin } from '@/utils/login';
+import { requestApi } from '@/utils/api';
 import { Image, StyleSheet, Text, View } from 'react-native';
 
 export function ProfileAvatar({
@@ -12,29 +12,35 @@ export function ProfileAvatar({
 	uri?: string;
 	size?: number;
 }) {
-	const retried = useRef(0);
+	const token = useAccountStore((state) => state.session?.accessToken);
+	const [loaded, setLoaded] = useState<{ path: string; data: string }>();
 	const [failed, setFailed] = useState<string>();
-	async function refresh() {
-		setFailed(uri);
-		const session = useAccountStore.getState().session;
-		if (
-			!session ||
-			session.profile.avatarUri !== uri ||
-			Date.now() - retried.current < 60000
-		)
-			return;
-		retried.current = Date.now();
-		const latest = await restoreLogin(session.accessToken).catch(() => null);
-		if (
-			latest?.profile.avatarUri &&
-			useAccountStore.getState().session === session
-		) {
-			useAccountStore
-				.getState()
-				.updateProfile(session.accessToken, latest.profile);
-			setFailed(undefined);
-		}
-	}
+	const remote = uri?.startsWith('/v1/me/avatar?');
+	useEffect(() => {
+		if (!remote || !uri || !token) return;
+		let active = true;
+		const reader = new FileReader();
+		reader.onload = () => {
+			if (active && typeof reader.result === 'string')
+				setLoaded({ path: uri, data: reader.result });
+		};
+		requestApi(uri, { headers: { Authorization: 'Bearer ' + token } })
+			.then(async (response) => {
+				if (!response.ok) return;
+				const blob = await response.blob();
+				if (active) reader.readAsDataURL(blob);
+			})
+			.catch(() => {});
+		return () => {
+			active = false;
+			if (reader.readyState === 1) reader.abort();
+		};
+	}, [uri, token, remote]);
+	const source = remote
+		? loaded?.path === uri
+			? loaded?.data
+			: undefined
+		: uri;
 	return (
 		<View
 			style={[
@@ -42,10 +48,10 @@ export function ProfileAvatar({
 				{ width: size, height: size, borderRadius: size / 2 },
 			]}
 		>
-			{uri && uri !== failed ? (
+			{source && source !== failed ? (
 				<Image
-					source={{ uri }}
-					onError={() => void refresh()}
+					source={{ uri: source }}
+					onError={() => setFailed(source)}
 					style={styles.image}
 					accessibilityIgnoresInvertColors
 				/>

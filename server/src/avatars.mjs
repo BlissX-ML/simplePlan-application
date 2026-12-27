@@ -75,6 +75,27 @@ export function createAvatars(env, SDK = OSS) {
 			});
 			return { key, url: result.url };
 		},
+		async read(id, key) {
+			const roots =
+				prefix === 'plan/avatars/' ? [prefix, 'avatars/'] : [prefix];
+			if (
+				!roots.some((root) => {
+					const folder = root + id + '/';
+					return (
+						key.startsWith(folder) &&
+						/^[a-zA-Z0-9_-]+\.(?:png|jpe?g|webp)$/i.test(
+							key.slice(folder.length),
+						)
+					);
+				})
+			)
+				return undefined;
+			const { client } = await connection();
+			const result = await client.get(key, {
+				headers: { Range: 'bytes=0-5242879' },
+			});
+			return result.content;
+		},
 		async readUrl(key) {
 			if (
 				!bucket ||

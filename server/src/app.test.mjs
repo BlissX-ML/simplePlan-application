@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createApp } from './app.mjs';
 
-test('an authenticated avatar update saves the OSS address and returns a signed read URL', async (context) => {
+test('an authenticated avatar update saves the OSS address and returns only an authenticated local path', async (context) => {
 	const oldKey = 'avatars/7/old.png';
 	const user = {
 		id: '7',
@@ -37,8 +37,10 @@ test('an authenticated avatar update saves the OSS address and returns a signed 
 			async remove(key) {
 				calls.push(['remove', key]);
 			},
-			async readUrl(key) {
-				return `https://bucket.example/${key}?signature=temporary`;
+			async read(id, key) {
+				assert.equal(id, '7');
+				assert.equal(key, oldKey);
+				return Buffer.from('89504e470d0a1a0a', 'hex');
 			},
 		},
 	});
@@ -61,9 +63,20 @@ test('an authenticated avatar update saves the OSS address and returns a signed 
 		body: form,
 	});
 	assert.equal(response.status, 200);
+	const data = await response.json();
+	assert.match(data.avatarUri, /^\/v1\/me\/avatar\?v=[a-f0-9]{24}$/);
+	assert.doesNotMatch(JSON.stringify(data), /bucket|signature|oss-|avatars\//);
+	const path = new URL(data.avatarUri, url);
+	assert.equal((await fetch(path)).status, 401);
+	const image = await fetch(path, {
+		headers: { Authorization: 'Bearer session-token' },
+	});
+	assert.equal(image.status, 200);
+	assert.equal(image.headers.get('content-type'), 'image/png');
+	assert.equal(image.headers.get('cache-control'), 'private, no-store');
 	assert.equal(
-		(await response.json()).avatarUri,
-		'https://bucket.example/avatars/7/new.png?signature=temporary',
+		Buffer.from(await image.arrayBuffer()).toString('hex'),
+		'89504e470d0a1a0a',
 	);
 	assert.deepEqual(calls, [
 		['upload', '7', 'image/png'],
@@ -89,9 +102,6 @@ test('profile PATCH handles symbols, dates and multipart fields, then GET return
 		avatars: {
 			async put() {
 				return { key: 'new' };
-			},
-			async readUrl() {
-				return 'signed';
 			},
 		},
 	});
@@ -141,7 +151,7 @@ test('profile PATCH handles symbols, dates and multipart fields, then GET return
 	assert.deepEqual(await (await fetch(url, { headers })).json(), {
 		...fields,
 		email: null,
-		avatarUri: 'signed',
+		avatarUri: (await saved.json()).avatarUri,
 	});
 	const legacy = await patch({ nickname: '✦', phone: user.phone, email: '' });
 	assert.equal((await legacy.json()).bio, fields.bio);
