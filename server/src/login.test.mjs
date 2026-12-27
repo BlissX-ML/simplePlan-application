@@ -72,7 +72,8 @@ test('password login creates a persistent session and password changes retain th
 			user.password_failed_attempts = values[0];
 		if (sql.startsWith('DELETE FROM sessions')) revoked += 1;
 		if (sql.startsWith('INSERT INTO sessions')) {
-			assert.match(sql, /NULL\)/);
+			if (revoked === 1) assert.match(sql, /NULL\)/);
+			else assert.match(sql, /INTERVAL 7 DAY/);
 			token = values[0];
 			expiresAt = null;
 		}
@@ -113,6 +114,10 @@ test('password login creates a persistent session and password changes retain th
 		'changed',
 	);
 	assert.equal(revoked, 1);
+	assert.equal(
+		(await login.signIn(user.phone, newPassword, true)).result,
+		'verified',
+	);
 	assert.equal(await verifyPassword(password, user.password_hash), false);
 	assert.equal(await verifyPassword(newPassword, user.password_hash), true);
 });

@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import { parseProfile } from './account';
 import { requestApi } from './api';
 
@@ -52,7 +53,11 @@ export async function loginWithPassword(
 	phone: string,
 	password: string,
 ): Promise<Session> {
-	const result = await authPost('/v1/auth/login', { phone, password });
+	const result = await authPost('/v1/auth/login', {
+		phone,
+		password,
+		...(Platform.OS === 'web' ? { client: 'web' } : {}),
+	});
 	if (typeof result?.accessToken !== 'string' || !result.accessToken) {
 		throw new Error('登录服务返回的资料不完整。');
 	}

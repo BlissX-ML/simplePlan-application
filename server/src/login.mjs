@@ -36,7 +36,7 @@ export function createLogin({ pool }) {
 
 	async function credentials(db, field, value) {
 		const [[user]] = await db.execute(
-			`SELECT id, phone, nickname, email, avatar_key, bio, gender, CAST(birthday AS CHAR) AS birthday, region, password_hash, password_failed_attempts,
+			`SELECT id, phone, nickname, email, avatar_key, bio, gender, CAST(birthday AS CHAR) AS birthday, tags, region, password_hash, password_failed_attempts,
 				password_locked_until > UTC_TIMESTAMP() AS locked,
 				password_locked_until IS NOT NULL AND password_locked_until <= UTC_TIMESTAMP() AS lock_expired
 			FROM users WHERE ${field} = ? FOR UPDATE`,
@@ -79,7 +79,7 @@ export function createLogin({ pool }) {
 				}
 			});
 		},
-		async signIn(phone, password) {
+		async signIn(phone, password, web = false) {
 			return limitRequests(() =>
 				transaction(async (db) => {
 					const user = await credentials(db, 'phone', phone);
@@ -94,7 +94,9 @@ export function createLogin({ pool }) {
 					);
 					await db.execute('DELETE FROM sessions WHERE user_id = ?', [user.id]);
 					await db.execute(
-						'INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, NULL)',
+						web
+							? 'INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, DATE_ADD(UTC_TIMESTAMP(), INTERVAL 7 DAY))'
+							: 'INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, NULL)',
 						[tokenHash, user.id],
 					);
 					return { result: 'verified', accessToken, user };
@@ -119,10 +121,7 @@ export function createLogin({ pool }) {
 						'UPDATE users SET password_hash = ?, password_failed_attempts = 0, password_locked_until = NULL WHERE id = ?',
 						[await hashPassword(newPassword), id],
 					);
-					await db.execute(
-						'UPDATE sessions SET expires_at = NULL WHERE user_id = ? AND token_hash = UNHEX(?)',
-						[id, tokenHash],
-					);
+
 					return { result: 'changed' };
 				}),
 			);

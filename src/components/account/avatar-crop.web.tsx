@@ -4,7 +4,7 @@ import { Popup } from '@/components/popup/popup';
 import { Text } from 'react-native';
 import type { CropProps } from './crop-props';
 
-const size = 512;
+const size = 320;
 const clamp = (n: number, max: number) => Math.min(max, Math.max(-max, n));
 export function AvatarCrop({ asset, onClose, onConfirm }: CropProps) {
 	const canvas = useRef<HTMLCanvasElement>(null);
@@ -46,26 +46,40 @@ export function AvatarCrop({ asset, onClose, onConfirm }: CropProps) {
 	function confirm() {
 		const target = canvas.current;
 		if (!target || !image) return;
-		target.toBlob(
-			(blob) => {
-				if (!blob) {
-					setError('无法裁剪图片，请重试。');
-					return;
-				}
-				const file = new File([blob], 'avatar.jpg', { type: 'image/jpeg' });
-				const cropped: ImagePickerAsset = {
-					file,
-					fileName: file.name,
-					mimeType: file.type,
-					width: size,
-					height: size,
-					uri: target.toDataURL('image/jpeg', 0.9),
-				};
-				onConfirm(cropped);
-			},
-			'image/jpeg',
-			0.9,
-		);
+		function encode(canvas: HTMLCanvasElement, quality: number) {
+			canvas.toBlob(
+				(blob) => {
+					if (!blob) {
+						setError('无法裁剪图片，请重试。');
+						return;
+					}
+					if (blob.size > 19 * 1024 && quality > 0.38) {
+						encode(canvas, quality - 0.12);
+						return;
+					}
+					if (blob.size > 19 * 1024 && canvas.width > 160) {
+						const smaller = document.createElement('canvas');
+						smaller.width = smaller.height = 160;
+						smaller.getContext('2d')!.drawImage(canvas, 0, 0, 160, 160);
+						encode(smaller, 0.65);
+						return;
+					}
+					const file = new File([blob], 'avatar.jpg', { type: 'image/jpeg' });
+					const cropped: ImagePickerAsset = {
+						file,
+						fileName: file.name,
+						mimeType: file.type,
+						width: canvas.width,
+						height: canvas.height,
+						uri: canvas.toDataURL('image/jpeg', quality),
+					};
+					onConfirm(cropped);
+				},
+				'image/jpeg',
+				quality,
+			);
+		}
+		encode(target, 0.78);
 	}
 	return (
 		<Popup

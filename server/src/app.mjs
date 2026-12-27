@@ -13,8 +13,8 @@ const upload = multer({
 	limits: {
 		fileSize: 5 * 1024 * 1024,
 		files: 1,
-		fields: 7,
-		parts: 9,
+		fields: 8,
+		parts: 10,
 		fieldSize: 1024,
 	},
 });
@@ -66,6 +66,7 @@ export function createApp({ accounts, avatars, login, plans }) {
 			bio: user.bio ?? '',
 			gender: user.gender ?? '',
 			birthday: user.birthday ?? '',
+			tags: user.tags ?? '',
 			region: user.region ?? '',
 			avatarUri: user.avatar_key
 				? await avatars.readUrl(user.avatar_key).catch(() => undefined)
@@ -93,7 +94,11 @@ export function createApp({ accounts, avatars, login, plans }) {
 		const { phone, password } = req.body ?? {};
 		if (!isPhone(phone) || !acceptsPassword(password))
 			return res.status(400).json({ message: '请检查手机号和密码。' });
-		const verified = await login.signIn(phone, password);
+		const verified = await login.signIn(
+			phone,
+			password,
+			req.body.client === 'web',
+		);
 		if (verified.result === 'rateLimited')
 			return res.status(429).json({ message: '登录尝试过多，请稍后再试。' });
 		if (verified.result !== 'verified')
@@ -239,6 +244,7 @@ export function createApp({ accounts, avatars, login, plans }) {
 				bio: 160,
 				gender: 8,
 				birthday: 10,
+				tags: 80,
 				region: 64,
 			})) {
 				const value =

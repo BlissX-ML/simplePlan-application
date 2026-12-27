@@ -6,7 +6,7 @@ mkdir -p dist
 work=$(mktemp -d dist/.plan-build.XXXXXXXX)
 trap 'rm -rf -- "$work"' EXIT
 export PLAN_H5_BUILD=1
-export EXPO_PUBLIC_API_URL="${PLAN_API_URL:-http://plan.luxmist.cn}"
+export EXPO_PUBLIC_API_URL="${PLAN_API_URL:-https://plan.luxmist.cn}"
 [[ -f node_modules/expo/package.json ]] || npm ci
 npx --no-install expo export --platform web --output-dir "$work/web"
 test -s "$work/web/index.html"

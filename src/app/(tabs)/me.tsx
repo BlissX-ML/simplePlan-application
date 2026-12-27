@@ -7,7 +7,6 @@ import {
 	StyleSheet,
 	Text,
 	View,
-	useWindowDimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AccountPopup } from '@/components/account/account-popup';
@@ -67,7 +66,9 @@ export default function MeScreen() {
 	const [dialog, setDialog] = useState<
 		'account' | 'password' | 'logout' | keyof typeof notices | null
 	>(null);
-	const { height } = useWindowDimensions();
+	const tags = Array.from(
+		new Set(profile.tags?.split(/[\s,，、#]+/).filter(Boolean)),
+	);
 	const notice =
 		dialog && dialog in notices
 			? notices[dialog as keyof typeof notices]
@@ -106,34 +107,51 @@ export default function MeScreen() {
 				contentContainerStyle={styles.content}
 				keyboardShouldPersistTaps="handled"
 			>
-				<View
-					style={[
-						profileStyles.header,
-						{ minHeight: Math.min(320, Math.max(180, height * 0.36)) },
-					]}
-				>
-					<ProfileAvatar
-						name={signedIn ? profile.nickname : '我'}
-						uri={signedIn ? profile.avatarUri : undefined}
-					/>
-					<Text
-						accessibilityRole="header"
-						style={profileStyles.nickname}
-					>
-						{nickname}
-					</Text>
+				<View style={profileStyles.header}>
+					<View style={profileStyles.identity}>
+						<ProfileAvatar
+							size={80}
+							name={nickname}
+							uri={profile.avatarUri}
+						/>
+						<View style={{ flex: 1, gap: 7 }}>
+							<Text
+								accessibilityRole="header"
+								style={profileStyles.nickname}
+							>
+								{nickname}
+							</Text>
+							{tags.length > 0 ? (
+								<View style={profileStyles.tags}>
+									{tags.map((tag, i) => (
+										<Text
+											key={tag}
+											style={[
+												profileStyles.meta,
+												{
+													backgroundColor: [
+														'#e4ebfa',
+														'#fae6ed',
+														'#e0f1ea',
+														'#fff0d6',
+													][i % 4],
+												},
+											]}
+										>
+											# {tag}
+										</Text>
+									))}
+								</View>
+							) : null}
+							{profile.region ? (
+								<Text style={{ fontSize: 13, color: '#748095' }}>
+									地区：{profile.region}
+								</Text>
+							) : null}
+						</View>
+					</View>
 					{profile.bio ? (
 						<Text style={profileStyles.bio}>{profile.bio}</Text>
-					) : null}
-					{[
-						profile.gender === '保密' ? '' : profile.gender,
-						profile.region,
-					].some(Boolean) ? (
-						<Text style={profileStyles.meta}>
-							{[profile.gender === '保密' ? '' : profile.gender, profile.region]
-								.filter(Boolean)
-								.join('  ·  ')}
-						</Text>
 					) : null}
 				</View>
 				<View style={profileStyles.group}>
@@ -279,13 +297,14 @@ export default function MeScreen() {
 
 const profileStyles = StyleSheet.create({
 	noticeActions: { flexDirection: 'row', justifyContent: 'center', gap: 8 },
-	header: { alignItems: 'center', justifyContent: 'center', gap: 16 },
+	header: { gap: 18, paddingHorizontal: 12, paddingVertical: 32 },
+	identity: { flexDirection: 'row', alignItems: 'center', gap: 18 },
+	tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
 	bio: {
 		fontSize: 15,
 		lineHeight: 22,
 		color: '#46546a',
-		textAlign: 'center',
-		paddingHorizontal: 20,
+		textAlign: 'left',
 	},
 	meta: {
 		fontSize: 13,
@@ -297,10 +316,10 @@ const profileStyles = StyleSheet.create({
 		overflow: 'hidden',
 	},
 	nickname: {
-		fontSize: 24,
+		fontSize: 23,
 		fontWeight: '700',
 		color: '#283343',
-		textAlign: 'center',
+		textAlign: 'left',
 	},
 	group: { backgroundColor: '#ffffff', borderRadius: 12, overflow: 'hidden' },
 	row: {

@@ -36,6 +36,28 @@ export function syncPlans(token: string) {
 }
 
 const tokenKey = 'account-session';
+const week = 7 * 24 * 60 * 60 * 1000;
+let expiryTimer: ReturnType<typeof setTimeout> | undefined;
+function expireWebSession(token: string, until: number) {
+	clearTimeout(expiryTimer);
+	expiryTimer = setTimeout(
+		() => {
+			if (useAccountStore.getState().session?.accessToken === token)
+				void useAccountStore.getState().clearSession();
+		},
+		Math.max(0, until - Date.now()),
+	);
+}
+function removeWebSession(token?: string) {
+	try {
+		if (
+			!token ||
+			JSON.parse(localStorage.getItem(tokenKey) ?? 'null')?.accessToken ===
+				token
+		)
+			localStorage.removeItem(tokenKey);
+	} catch {}
+}
 
 function readCachedSession(value: string): Session | null {
 	try {
@@ -67,7 +89,35 @@ export const useAccountStore = create<AccountStore>((set, get) => ({
 	restore: async () => {
 		let cached: Session | null = null;
 		try {
-			if (Platform.OS !== 'web') {
+			if (Platform.OS === 'web') {
+				const raw = localStorage.getItem(tokenKey);
+				if (!raw) return;
+				let saved;
+				try {
+					saved = JSON.parse(raw);
+				} catch {
+					removeWebSession();
+					return;
+				}
+				if (
+					typeof saved?.accessToken !== 'string' ||
+					!saved.accessToken ||
+					!Number.isFinite(saved.expiresAt) ||
+					saved.expiresAt <= Date.now() ||
+					saved.expiresAt > Date.now() + week
+				) {
+					removeWebSession();
+					return;
+				}
+				const session = await restoreLogin(saved.accessToken);
+				if (localStorage.getItem(tokenKey) !== raw) return;
+				if (!session || saved.expiresAt <= Date.now()) {
+					removeWebSession(saved.accessToken);
+					return;
+				}
+				set({ session });
+				expireWebSession(session.accessToken, saved.expiresAt);
+			} else {
 				const stored = await SecureStore.getItemAsync(tokenKey);
 				if (stored) {
 					cached = readCachedSession(stored);
@@ -121,13 +171,26 @@ export const useAccountStore = create<AccountStore>((set, get) => ({
 		}
 	},
 	signIn: async (session) => {
-		if (Platform.OS !== 'web')
-			await SecureStore.setItemAsync(tokenKey, JSON.stringify(session));
+		if (Platform.OS === 'web') {
+			const expiresAt = Date.now() + week;
+			try {
+				localStorage.setItem(
+					tokenKey,
+					JSON.stringify({ accessToken: session.accessToken, expiresAt }),
+				);
+			} catch {
+				removeWebSession();
+			}
+			expireWebSession(session.accessToken, expiresAt);
+		} else await SecureStore.setItemAsync(tokenKey, JSON.stringify(session));
 		set({ session });
 	},
 	clearSession: async () => {
 		try {
-			if (Platform.OS !== 'web') await SecureStore.deleteItemAsync(tokenKey);
+			if (Platform.OS === 'web') {
+				clearTimeout(expiryTimer);
+				removeWebSession(get().session?.accessToken);
+			} else await SecureStore.deleteItemAsync(tokenKey);
 		} finally {
 			unsaved.clear();
 			set({ session: null });

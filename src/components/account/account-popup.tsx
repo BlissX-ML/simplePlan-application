@@ -58,7 +58,7 @@ export function AccountPopup({
 				mediaTypes: ['images'],
 				allowsEditing: Platform.OS !== 'web',
 				aspect: [1, 1],
-				quality: 0.8,
+				quality: 0.45,
 			});
 			if (!result.canceled && result.assets[0]) {
 				if (Platform.OS === 'web') {
@@ -201,7 +201,10 @@ export function AccountPopup({
 							</View>
 							{row('email')}
 						</View>
-						<View style={styles.group}>{row('bio')}</View>
+						<View style={styles.group}>
+							{row('bio')}
+							{row('tags')}
+						</View>
 						<View style={styles.group}>
 							{row('gender')}
 							{row('birthday')}
@@ -259,7 +262,11 @@ export function AccountPopup({
 							autoCapitalize="none"
 							keyboardType={editing === 'email' ? 'email-address' : 'default'}
 							multiline={editing === 'bio'}
-							placeholder={'请输入' + labels[editing]}
+							placeholder={
+								editing === 'tags'
+									? '用空格或逗号分隔，如 阅读 摄影'
+									: '请输入' + labels[editing]
+							}
 							placeholderTextColor="#a1a9b5"
 							style={[popupStyles.input, editing === 'bio' && styles.bio]}
 						/>
@@ -320,12 +327,13 @@ const labels = {
 	nickname: '名字',
 	email: '邮箱',
 	bio: '简介',
+	tags: '标签',
 	gender: '性别',
 	birthday: '生日',
 	region: '地区',
 };
 type Field = keyof typeof labels;
-const limits = { nickname: 24, email: 254, bio: 160, region: 64 };
+const limits = { nickname: 24, email: 254, bio: 160, tags: 80, region: 64 };
 const styles = StyleSheet.create({
 	page: { flex: 1, backgroundColor: '#f5f6f8' },
 	container: { flex: 1, width: '100%', maxWidth: 480, alignSelf: 'center' },

@@ -7,6 +7,7 @@ export type Profile = {
 	gender?: string;
 	birthday?: string;
 	region?: string;
+	tags?: string;
 };
 
 type AvatarUpload = {
@@ -67,7 +68,7 @@ export async function saveAccountProfile(
 	if (!accessToken) throw new Error('保存账户前请先完成手机号登录。');
 
 	const fields: Record<string, string> = { nickname, phone, email };
-	for (const key of ['bio', 'gender', 'birthday', 'region'] as const) {
+	for (const key of ['bio', 'gender', 'birthday', 'region', 'tags'] as const) {
 		const value = profile[key];
 		if (value !== undefined) fields[key] = value.trim();
 	}
@@ -138,6 +139,7 @@ export function parseProfile(saved: unknown): Profile {
 	return normalizeProfile({
 		nickname: saved.nickname,
 		bio: 'bio' in saved && typeof saved.bio === 'string' ? saved.bio : '',
+		tags: 'tags' in saved && typeof saved.tags === 'string' ? saved.tags : '',
 		region:
 			'region' in saved && typeof saved.region === 'string' ? saved.region : '',
 		gender:

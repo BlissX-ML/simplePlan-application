@@ -108,6 +108,7 @@ test('profile PATCH handles symbols, dates and multipart fields, then GET return
 		gender: '保密',
 		birthday: '2000-02-29',
 		region: '浙江',
+		tags: '阅读 摄影',
 	};
 	const patch = (data) =>
 		fetch(url, {
