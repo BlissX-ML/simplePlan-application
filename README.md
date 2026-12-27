@@ -1,4 +1,10 @@
-# Welcome to your Expo app 👋
+# 趣计划
+
+## 生成 Android APK
+
+在项目根目录运行 `npm run apk`。命令使用 EAS 云端的 `preview` 配置，等待构建结束后自动下载到 `dist/趣计划-<构建 ID>.apk`。下载失败时可使用终端提供的链接，不必重新构建。
+
+首次使用需通过 `npx eas-cli@latest login` 登录有项目权限的 Expo 账号。如果项目尚未配置 Android 签名，请先运行一次 `npx eas-cli@latest build --platform android --profile preview` 交互式构建并完成签名设置。
 
 This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
 

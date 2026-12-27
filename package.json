@@ -51,6 +51,7 @@
     "typescript": "~6.0.3"
   },
   "scripts": {
+    "apk": "npx --yes eas-cli@latest build --platform android --profile preview --wait --non-interactive --json | node scripts/download-apk.mjs",
     "test:plans": "node --test tests/plan-store.test.cjs",
     "start": "expo start",
     "android": "expo start --android",
