@@ -3,6 +3,10 @@ export type Profile = {
 	phone: string;
 	email: string;
 	avatarUri?: string;
+	bio?: string;
+	gender?: string;
+	birthday?: string;
+	region?: string;
 };
 
 type AvatarUpload = {
@@ -32,10 +36,17 @@ export async function logoutAccount(accessToken: string) {
 	}
 }
 
+export function maskPhone(phone: string) {
+	return /^1\d{10}$/.test(phone)
+		? phone.slice(0, 3) + '****' + phone.slice(-4)
+		: '未绑定';
+}
+
 export function normalizeProfile(profile: Profile): Profile {
 	const nickname = profile.nickname.trim();
 	const phone = profile.phone.trim();
 	const email = profile.email.trim();
+	if (Array.from(nickname).length > 24) throw new Error('名字最多 24 个字符。');
 	if (!nickname) throw new Error('请输入昵称。');
 	if (!/^1\d{10}$/.test(phone))
 		throw new Error('手机号须为 1 开头的 11 位中国大陆号码。');
@@ -55,7 +66,11 @@ export async function saveAccountProfile(
 	if (!apiUrl) throw new Error('账户服务地址尚未配置。');
 	if (!accessToken) throw new Error('保存账户前请先完成手机号登录。');
 
-	const fields = { nickname, phone, email };
+	const fields: Record<string, string> = { nickname, phone, email };
+	for (const key of ['bio', 'gender', 'birthday', 'region'] as const) {
+		const value = profile[key];
+		if (value !== undefined) fields[key] = value.trim();
+	}
 	const headers: Record<string, string> = {
 		Authorization: `Bearer ${accessToken}`,
 	};
@@ -89,7 +104,20 @@ export async function saveAccountProfile(
 	if (response.status === 413) throw new Error('头像不能超过 5 MB。');
 	if (response.status === 415)
 		throw new Error('头像请使用 JPEG、PNG 或 WebP 图片。');
-	if (!response.ok) throw new Error('账户保存失败，请检查资料后重试。');
+	if (!response.ok) {
+		if (response.headers.get('content-type')?.includes('text/html'))
+			throw new Error(
+				'网关返回 ' +
+					response.status +
+					(avatar ? '，请尝试不带头像保存。' : '，请检查服务器日志。'),
+			);
+		const result = await response.json().catch(() => null);
+		throw new Error(
+			typeof result?.message === 'string'
+				? result.message
+				: '资料保存失败，请稍后重试。',
+		);
+	}
 
 	return parseProfile(await response.json().catch(() => null));
 }
@@ -109,6 +137,15 @@ export function parseProfile(saved: unknown): Profile {
 	}
 	return normalizeProfile({
 		nickname: saved.nickname,
+		bio: 'bio' in saved && typeof saved.bio === 'string' ? saved.bio : '',
+		region:
+			'region' in saved && typeof saved.region === 'string' ? saved.region : '',
+		gender:
+			'gender' in saved && typeof saved.gender === 'string' ? saved.gender : '',
+		birthday:
+			'birthday' in saved && typeof saved.birthday === 'string'
+				? saved.birthday
+				: '',
 		phone: saved.phone,
 		email: saved.email ?? '',
 		avatarUri:

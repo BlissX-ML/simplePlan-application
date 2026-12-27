@@ -13,11 +13,23 @@ const upload = multer({
 	limits: {
 		fileSize: 5 * 1024 * 1024,
 		files: 1,
-		fields: 3,
-		parts: 5,
+		fields: 7,
+		parts: 9,
 		fieldSize: 1024,
 	},
 });
+
+function validBirthday(value) {
+	if (!value) return true;
+	if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || value < '1900-01-01') return false;
+	const date = new Date(value);
+	const today = new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10);
+	return (
+		Number.isFinite(date.getTime()) &&
+		date.toISOString().slice(0, 10) === value &&
+		value <= today
+	);
+}
 
 function getAvatarType(buffer) {
 	if (buffer.subarray(0, 8).equals(Buffer.from('89504e470d0a1a0a', 'hex')))
@@ -51,6 +63,10 @@ export function createApp({ accounts, avatars, login, plans }) {
 			nickname: user.nickname,
 			phone: user.phone,
 			email: user.email,
+			bio: user.bio ?? '',
+			gender: user.gender ?? '',
+			birthday: user.birthday ?? '',
+			region: user.region ?? '',
 			avatarUri: user.avatar_key
 				? await avatars.readUrl(user.avatar_key).catch(() => undefined)
 				: undefined,
@@ -206,7 +222,7 @@ export function createApp({ accounts, avatars, login, plans }) {
 			const email = typeof rawEmail === 'string' ? rawEmail.trim() : null;
 			if (
 				!nickname ||
-				nickname.length > 24 ||
+				Array.from(nickname).length > 24 ||
 				typeof phone !== 'string' ||
 				!/^1\d{10}$/.test(phone) ||
 				email === null ||
@@ -218,19 +234,50 @@ export function createApp({ accounts, avatars, login, plans }) {
 			if (phone !== verifiedPhone)
 				return res.status(409).json({ message: '暂不支持修改登录手机号。' });
 
+			const details = {};
+			for (const [field, max] of Object.entries({
+				bio: 160,
+				gender: 8,
+				birthday: 10,
+				region: 64,
+			})) {
+				const value =
+					req.body[field] === undefined
+						? (res.locals.account[field] ?? '')
+						: req.body[field];
+				if (typeof value !== 'string' || Array.from(value.trim()).length > max)
+					return res.status(400).json({ message: '请检查资料内容和长度。' });
+				details[field] = value.trim() || null;
+			}
+			if (details.gender && !['男', '女', '保密'].includes(details.gender))
+				return res.status(400).json({ message: '请选择有效的性别。' });
+			if (!validBirthday(details.birthday))
+				return res
+					.status(400)
+					.json({ message: '生日须为有效日期，且不能晚于今天。' });
 			const kind = req.file ? getAvatarType(req.file.buffer) : null;
 			if (req.file && !kind)
 				return res
 					.status(415)
 					.json({ message: '头像只支持 JPEG、PNG 和 WebP。' });
 
-			const avatar = kind ? await avatars.put(id, req.file.buffer, kind) : null;
+			let avatar = null;
+			if (kind) {
+				try {
+					avatar = await avatars.put(id, req.file.buffer, kind);
+				} catch (error) {
+					console.error('Avatar upload failed', error.code ?? error.name);
+					return res
+						.status(502)
+						.json({ message: '头像上传失败，请稍后重试。' });
+				}
+			}
 			let result;
 			try {
 				result = await accounts.save(
 					id,
 					verifiedPhone,
-					{ nickname, email: email || null },
+					{ nickname, email: email || null, ...details },
 					avatar,
 				);
 			} catch (error) {

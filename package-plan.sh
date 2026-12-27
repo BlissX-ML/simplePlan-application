@@ -15,7 +15,7 @@ cp "$work/release-id" "$work/web/release-id"
 tar -czf "$work/plan-h5-preview.tar.gz" -C "$work/web" .
 tar -czf "$work/rixu-api.tar.gz" --exclude='*.test.mjs' \
   server/src server/migrations server/package.json server/package-lock.json \
-  server/deploy-preview.sh -C "$work" release-id
+  server/deploy-preview.sh server/fix-profile-upload.sh -C "$work" release-id
 for file in plan-h5-preview.tar.gz rixu-api.tar.gz; do
   tar -tzf "$work/$file" > "$work/list"
   if grep -Eq '(^|/)(\.env[^/]*|[^/]*\.(pem|key))$' "$work/list"; then

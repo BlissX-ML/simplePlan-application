@@ -36,7 +36,7 @@ export function createLogin({ pool }) {
 
 	async function credentials(db, field, value) {
 		const [[user]] = await db.execute(
-			`SELECT id, phone, nickname, email, avatar_key, password_hash, password_failed_attempts,
+			`SELECT id, phone, nickname, email, avatar_key, bio, gender, CAST(birthday AS CHAR) AS birthday, region, password_hash, password_failed_attempts,
 				password_locked_until > UTC_TIMESTAMP() AS locked,
 				password_locked_until IS NOT NULL AND password_locked_until <= UTC_TIMESTAMP() AS lock_expired
 			FROM users WHERE ${field} = ? FOR UPDATE`,

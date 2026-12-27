@@ -2,3 +2,4 @@ package-plan.sh text eol=lf
 deploy-plan.sh text eol=lf
 
 server/deploy-preview.sh text eol=lf
+server/fix-profile-upload.sh text eol=lf

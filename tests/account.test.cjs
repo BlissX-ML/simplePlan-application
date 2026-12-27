@@ -59,3 +59,9 @@ test('profile save sends the authenticated patch and uses the server response', 
 	await assert.rejects(() => saveAccountProfile(saved, null), /登录/);
 	assert.equal(request.mock.callCount(), 1);
 });
+
+test('profile phone display never exposes the full phone', () => {
+	const { maskPhone } = require('../src/utils/account.ts');
+	assert.equal(maskPhone('18100001234'), '181****1234');
+	assert.equal(maskPhone('12345'), '未绑定');
+});

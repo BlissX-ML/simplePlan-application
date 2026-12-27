@@ -1,9 +1,23 @@
+import { Popup } from '@/components/popup/popup';
 import { useState } from 'react';
 import * as ImagePicker from 'expo-image-picker';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { Popup } from '@/components/popup/popup';
+import dayjs from 'dayjs';
+import { AvatarCrop } from './avatar-crop';
+import { DatePickerPopup } from '@/components/popup/date-input';
+import {
+	Platform,
+	Modal,
+	KeyboardAvoidingView,
+	ScrollView,
+	Pressable,
+	StyleSheet,
+	Text,
+	TextInput,
+	View,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { styles as popupStyles } from '@/components/popup/styles';
-import { saveAccountProfile, type Profile } from '@/utils/account';
+import { maskPhone, saveAccountProfile, type Profile } from '@/utils/account';
 import { ProfileAvatar } from './profile-avatar';
 
 export function AccountPopup({
@@ -27,18 +41,32 @@ export function AccountPopup({
 	);
 	const [saving, setSaving] = useState(false);
 
+	const [crop, setCrop] = useState<ImagePicker.ImagePickerAsset | null>(null);
+	const [field, setField] = useState<Field | null>(null);
+	const [text, setText] = useState('');
+	const busy = choosingImage || saving;
+	function applyAvatar(asset: ImagePicker.ImagePickerAsset) {
+		setAvatar(asset);
+		setDraft((current) => ({ ...current, avatarUri: asset.uri }));
+		setCrop(null);
+	}
 	async function chooseAvatar() {
 		setChoosingImage(true);
 		setError(null);
 		try {
 			const result = await ImagePicker.launchImageLibraryAsync({
 				mediaTypes: ['images'],
+				allowsEditing: Platform.OS !== 'web',
+				aspect: [1, 1],
 				quality: 0.8,
 			});
 			if (!result.canceled && result.assets[0]) {
-				setAvatar(result.assets[0]);
-				const avatarUri = result.assets[0].uri;
-				setDraft((current) => ({ ...current, avatarUri }));
+				if (Platform.OS === 'web') {
+					const asset = result.assets[0];
+					if (asset.file && asset.uri.startsWith('blob:'))
+						URL.revokeObjectURL(asset.uri);
+					setCrop(asset);
+				} else applyAvatar(result.assets[0]);
 			}
 		} catch {
 			setError('无法打开相册，请重试。');
@@ -74,90 +102,302 @@ export function AccountPopup({
 		}
 	}
 
-	return (
-		<Popup
-			title="账户"
-			onClose={onClose}
-			onConfirm={save}
-			confirmText={saving ? '保存中…' : '保存'}
-			disabled={choosingImage || saving}
-		>
+	function update(key: Field, value: string) {
+		setDraft((current) => ({ ...current, [key]: value.trim() }));
+		setError(null);
+		setField(null);
+	}
+	function row(key: Field) {
+		const value = draft[key];
+		return (
 			<Pressable
-				onPress={chooseAvatar}
-				disabled={choosingImage || saving}
-				style={styles.avatarButton}
+				disabled={busy}
 				accessibilityRole="button"
-				accessibilityLabel="从相册更换头像"
+				onPress={() => {
+					setText(value ?? '');
+					setField(key);
+					setError(null);
+				}}
+				style={styles.row}
 			>
-				<ProfileAvatar
-					name={draft.nickname}
-					uri={draft.avatarUri}
-					size={64}
-				/>
-				<Text style={styles.avatarLink}>更换头像</Text>
-			</Pressable>
-			<View style={popupStyles.field}>
-				<Text style={popupStyles.label}>昵称</Text>
-				<TextInput
-					accessibilityLabel="昵称"
-					autoComplete="nickname"
-					value={draft.nickname}
-					maxLength={24}
-					editable={!saving}
-					onChangeText={(nickname) =>
-						setDraft((current) => ({ ...current, nickname }))
-					}
-					style={popupStyles.input}
-				/>
-			</View>
-			<View style={popupStyles.field}>
-				<Text style={popupStyles.label}>登录手机号（暂不支持修改）</Text>
-				<TextInput
-					accessibilityLabel="手机号"
-					value={draft.phone}
-					editable={false}
-					style={popupStyles.input}
-				/>
-			</View>
-			<View style={popupStyles.field}>
-				<Text style={popupStyles.label}>邮箱</Text>
-				<TextInput
-					accessibilityLabel="邮箱"
-					autoComplete="email"
-					autoCapitalize="none"
-					keyboardType="email-address"
-					value={draft.email}
-					placeholderTextColor="#a1a9b5"
-					placeholder="请输入邮箱"
-					editable={!saving}
-					onChangeText={(email) =>
-						setDraft((current) => ({ ...current, email }))
-					}
-					style={popupStyles.input}
-				/>
-			</View>
-			<Pressable
-				disabled={saving || choosingImage}
-				onPress={onChangePassword}
-				accessibilityRole="button"
-				style={styles.passwordButton}
-			>
-				<Text style={styles.avatarLink}>修改密码</Text>
-			</Pressable>
-			{error ? (
+				<Text style={styles.label}>{labels[key]}</Text>
 				<Text
-					accessibilityRole="alert"
-					style={popupStyles.error}
+					numberOfLines={key === 'bio' ? 3 : 1}
+					style={[styles.value, !value && styles.placeholder]}
 				>
-					{error}
+					{value || '未填写'}
 				</Text>
-			) : null}
-		</Popup>
+				<Text style={styles.arrow}>›</Text>
+			</Pressable>
+		);
+	}
+	const editing =
+		field && field !== 'birthday' && field !== 'gender' ? field : null;
+	return (
+		<Modal
+			animationType="slide"
+			onRequestClose={() => {
+				if (field) setField(null);
+				else if (!busy) onClose();
+			}}
+		>
+			<SafeAreaView style={styles.page}>
+				<KeyboardAvoidingView
+					style={styles.container}
+					behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+				>
+					<View style={styles.bar}>
+						<Pressable
+							accessibilityRole="button"
+							accessibilityLabel="返回"
+							disabled={busy}
+							onPress={onClose}
+							style={styles.back}
+						>
+							<Text style={styles.backIcon}>‹</Text>
+						</Pressable>
+						<Text style={styles.title}>编辑资料</Text>
+					</View>
+					<ScrollView
+						keyboardShouldPersistTaps="handled"
+						contentContainerStyle={styles.content}
+					>
+						<Pressable
+							onPress={chooseAvatar}
+							disabled={busy}
+							style={styles.avatar}
+							accessibilityRole="button"
+							accessibilityLabel="从相册更换头像"
+						>
+							<ProfileAvatar
+								name={draft.nickname}
+								uri={draft.avatarUri}
+								size={92}
+							/>
+							<View style={styles.badge}>
+								<View style={styles.camera}>
+									<View style={styles.lens} />
+								</View>
+								<View style={styles.top} />
+							</View>
+						</Pressable>
+						{avatar ? (
+							<Pressable
+								disabled={busy}
+								onPress={() => {
+									setAvatar(null);
+									setDraft((d) => ({ ...d, avatarUri: profile.avatarUri }));
+									setError(null);
+								}}
+							>
+								<Text style={styles.undo}>撤销头像更改</Text>
+							</Pressable>
+						) : null}
+						<View style={styles.group}>
+							{row('nickname')}
+							<View style={styles.row}>
+								<Text style={styles.label}>登录手机号</Text>
+								<Text style={styles.value}>{maskPhone(draft.phone)}</Text>
+							</View>
+							{row('email')}
+						</View>
+						<View style={styles.group}>{row('bio')}</View>
+						<View style={styles.group}>
+							{row('gender')}
+							{row('birthday')}
+							{row('region')}
+						</View>
+						<Pressable
+							style={styles.group}
+							disabled={busy}
+							onPress={onChangePassword}
+							accessibilityRole="button"
+						>
+							<View style={styles.row}>
+								<Text style={styles.value}>修改密码</Text>
+								<Text style={styles.arrow}>›</Text>
+							</View>
+						</Pressable>
+					</ScrollView>
+					<View style={styles.footer}>
+						{error ? (
+							<Text
+								accessibilityRole="alert"
+								style={popupStyles.error}
+							>
+								{error}
+							</Text>
+						) : null}
+						<Pressable
+							accessibilityRole="button"
+							disabled={busy}
+							style={[popupStyles.confirmButton, busy && popupStyles.disabled]}
+							onPress={save}
+						>
+							<Text style={popupStyles.confirmText}>
+								{saving ? '保存中…' : '保存'}
+							</Text>
+						</Pressable>
+					</View>
+				</KeyboardAvoidingView>
+				{editing ? (
+					<Popup
+						autoHeight
+						title={'编辑' + labels[editing]}
+						disabled={
+							(editing === 'nickname' && !text.trim()) ||
+							Array.from(text.trim()).length > limits[editing]
+						}
+						onClose={() => setField(null)}
+						onConfirm={() => update(editing, text)}
+					>
+						<TextInput
+							autoFocus
+							value={text}
+							accessibilityLabel={labels[editing]}
+							onChangeText={setText}
+							autoCapitalize="none"
+							keyboardType={editing === 'email' ? 'email-address' : 'default'}
+							multiline={editing === 'bio'}
+							placeholder={'请输入' + labels[editing]}
+							placeholderTextColor="#a1a9b5"
+							style={[popupStyles.input, editing === 'bio' && styles.bio]}
+						/>
+						<Text style={popupStyles.hint}>
+							{Array.from(text.trim()).length} / {limits[editing]}
+						</Text>
+					</Popup>
+				) : null}
+				{field === 'gender' ? (
+					<Popup
+						autoHeight
+						title="性别"
+						onClose={() => setField(null)}
+						onConfirm={() => update('gender', text)}
+					>
+						{['男', '女', '保密', ''].map((item) => (
+							<Pressable
+								accessibilityRole="radio"
+								accessibilityState={{ checked: text === item }}
+								key={item}
+								onPress={() => setText(item)}
+								style={styles.row}
+							>
+								<Text style={styles.value}>{item || '未填写'}</Text>
+								<Text style={styles.check}>{text === item ? '✓' : ''}</Text>
+							</Pressable>
+						))}
+					</Popup>
+				) : null}
+				{field === 'birthday' ? (
+					<DatePickerPopup
+						title="生日"
+						value={draft.birthday || dayjs().format('YYYY-MM-DD')}
+						onClose={() => setField(null)}
+						onConfirm={(date) => {
+							if (date > dayjs().format('YYYY-MM-DD')) {
+								setField(null);
+								setError('生日不能晚于今天。');
+								return;
+							}
+							update('birthday', date);
+						}}
+					/>
+				) : null}
+				{crop ? (
+					<AvatarCrop
+						asset={crop}
+						onClose={() => setCrop(null)}
+						onConfirm={applyAvatar}
+					/>
+				) : null}
+			</SafeAreaView>
+		</Modal>
 	);
 }
 
+const labels = {
+	nickname: '名字',
+	email: '邮箱',
+	bio: '简介',
+	gender: '性别',
+	birthday: '生日',
+	region: '地区',
+};
+type Field = keyof typeof labels;
+const limits = { nickname: 24, email: 254, bio: 160, region: 64 };
 const styles = StyleSheet.create({
-	avatarButton: { alignSelf: 'center', alignItems: 'center', gap: 8 },
-	avatarLink: { fontSize: 14, color: '#354c6e' },
-	passwordButton: { minHeight: 44, justifyContent: 'center' },
+	page: { flex: 1, backgroundColor: '#f5f6f8' },
+	container: { flex: 1, width: '100%', maxWidth: 480, alignSelf: 'center' },
+	bar: { height: 54, alignItems: 'center', justifyContent: 'center' },
+	back: {
+		position: 'absolute',
+		left: 4,
+		width: 46,
+		height: 46,
+		alignItems: 'center',
+		justifyContent: 'center',
+	},
+	backIcon: { fontSize: 34, lineHeight: 38, color: '#303948' },
+	title: { fontSize: 18, fontWeight: '600', color: '#273345' },
+	content: { paddingHorizontal: 16, gap: 14, paddingBottom: 18 },
+	avatar: { alignSelf: 'center', marginVertical: 12 },
+	badge: {
+		position: 'absolute',
+		bottom: 0,
+		right: 0,
+		width: 26,
+		height: 26,
+		borderRadius: 13,
+		backgroundColor: '#364153',
+		alignItems: 'center',
+		justifyContent: 'center',
+	},
+	camera: {
+		width: 16,
+		height: 12,
+		borderRadius: 3,
+		borderWidth: 1.5,
+		borderColor: 'white',
+		alignItems: 'center',
+		justifyContent: 'center',
+	},
+	lens: {
+		width: 6,
+		height: 6,
+		borderRadius: 3,
+		borderWidth: 1.5,
+		borderColor: 'white',
+	},
+	top: {
+		position: 'absolute',
+		width: 7,
+		height: 3,
+		top: 5,
+		backgroundColor: 'white',
+		borderRadius: 1,
+	},
+	undo: { color: '#63738c', textAlign: 'center', marginBottom: 6 },
+	group: {
+		backgroundColor: '#fff',
+		borderRadius: 15,
+		paddingHorizontal: 16,
+		overflow: 'hidden',
+	},
+	row: {
+		minHeight: 54,
+		paddingVertical: 12,
+		flexDirection: 'row',
+		alignItems: 'center',
+		borderBottomWidth: StyleSheet.hairlineWidth,
+		borderBottomColor: '#eef0f3',
+		gap: 8,
+	},
+	label: { width: 96, color: '#77808c', fontSize: 15 },
+	value: { flex: 1, color: '#2c3543', fontSize: 16, lineHeight: 23 },
+	placeholder: { color: '#a1a9b5' },
+	arrow: { fontSize: 23, color: '#bec5cf' },
+	footer: { padding: 16, gap: 10 },
+	check: { color: '#354c6e', fontSize: 18 },
+	bio: { minHeight: 100, textAlignVertical: 'top' },
 });

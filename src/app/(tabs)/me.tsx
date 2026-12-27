@@ -122,11 +122,24 @@ export default function MeScreen() {
 					>
 						{nickname}
 					</Text>
+					{profile.bio ? (
+						<Text style={profileStyles.bio}>{profile.bio}</Text>
+					) : null}
+					{[
+						profile.gender === '保密' ? '' : profile.gender,
+						profile.region,
+					].some(Boolean) ? (
+						<Text style={profileStyles.meta}>
+							{[profile.gender === '保密' ? '' : profile.gender, profile.region]
+								.filter(Boolean)
+								.join('  ·  ')}
+						</Text>
+					) : null}
 				</View>
 				<View style={profileStyles.group}>
 					{signedIn ? (
 						<ProfileRow
-							label="账户"
+							label="编辑资料"
 							onPress={() => setDialog('account')}
 						/>
 					) : (
@@ -267,6 +280,22 @@ export default function MeScreen() {
 const profileStyles = StyleSheet.create({
 	noticeActions: { flexDirection: 'row', justifyContent: 'center', gap: 8 },
 	header: { alignItems: 'center', justifyContent: 'center', gap: 16 },
+	bio: {
+		fontSize: 15,
+		lineHeight: 22,
+		color: '#46546a',
+		textAlign: 'center',
+		paddingHorizontal: 20,
+	},
+	meta: {
+		fontSize: 13,
+		color: '#63738c',
+		backgroundColor: '#e6ebf3',
+		borderRadius: 14,
+		paddingHorizontal: 12,
+		paddingVertical: 5,
+		overflow: 'hidden',
+	},
 	nickname: {
 		fontSize: 24,
 		fontWeight: '700',

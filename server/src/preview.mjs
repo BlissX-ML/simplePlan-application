@@ -52,6 +52,7 @@ async function execute() {
 	if (!has('plans', 'id')) sql('004_plans');
 	if (!has('plans', 'details')) sql('005_plan_sync');
 	if (!has('plan_preferences', 'preferences')) sql('005_plan_sync', 1);
+	if (!has('users', 'bio')) sql('006_profile');
 	if (pending.length) {
 		console.log(
 			'Pending migrations:',
@@ -67,7 +68,7 @@ async function execute() {
 	await plans.list(0);
 	await plans.preferences(0);
 	await db.query(
-		'SELECT u.password_hash,u.password_failed_attempts,u.password_locked_until,u.avatar_key,u.avatar_url,s.token_hash FROM users u JOIN sessions s ON s.user_id=u.id LIMIT 0',
+		'SELECT u.bio,u.gender,u.birthday,u.region,u.password_hash,u.password_failed_attempts,u.password_locked_until,u.avatar_key,u.avatar_url,s.token_hash FROM users u JOIN sessions s ON s.user_id=u.id LIMIT 0',
 	);
 	console.log('Preview schema OK');
 	if (action !== 'migrate') {

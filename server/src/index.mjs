@@ -13,7 +13,7 @@ const accounts = {
 	},
 	async getBySession(tokenHash) {
 		const [rows] = await pool.execute(
-			`SELECT u.id, u.nickname, u.phone, u.email, u.avatar_key
+			`SELECT u.id, u.nickname, u.phone, u.email, u.avatar_key, u.bio, u.gender, CAST(u.birthday AS CHAR) AS birthday, u.region
 			FROM sessions s JOIN users u ON u.id = s.user_id
 			WHERE s.token_hash = UNHEX(?) AND (s.expires_at IS NULL OR s.expires_at > UTC_TIMESTAMP())`,
 			[tokenHash],
@@ -35,8 +35,18 @@ const accounts = {
 			const key = avatar?.key ?? user.avatar_key;
 			const url = avatar?.url ?? user.avatar_url;
 			await connection.execute(
-				'UPDATE users SET nickname = ?, email = ?, avatar_key = ?, avatar_url = ? WHERE id = ?',
-				[fields.nickname, fields.email, key, url, id],
+				'UPDATE users SET nickname = ?, email = ?, bio = ?, gender = ?, birthday = ?, region = ?, avatar_key = ?, avatar_url = ? WHERE id = ?',
+				[
+					fields.nickname,
+					fields.email,
+					fields.bio,
+					fields.gender,
+					fields.birthday,
+					fields.region,
+					key,
+					url,
+					id,
+				],
 			);
 			await connection.commit();
 			return {

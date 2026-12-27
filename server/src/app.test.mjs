@@ -73,3 +73,75 @@ test('an authenticated avatar update saves the OSS address and returns a signed 
 	const unauthenticated = await fetch(url);
 	assert.equal(unauthenticated.status, 401);
 });
+
+test('profile PATCH handles symbols, dates and multipart fields, then GET returns saved details', async (context) => {
+	let user = { id: '42', phone: '18100000000', nickname: 'old', email: null };
+	const app = createApp({
+		accounts: {
+			async getBySession() {
+				return user;
+			},
+			async save(id, phone, fields, avatar) {
+				user = { ...user, ...fields, avatar_key: avatar?.key };
+				return { user };
+			},
+		},
+		avatars: {
+			async put() {
+				return { key: 'new' };
+			},
+			async readUrl() {
+				return 'signed';
+			},
+		},
+	});
+	const server = app.listen(0, '127.0.0.1');
+	context.after(() => server.close());
+	await once(server, 'listening');
+	const url = 'http://127.0.0.1:' + server.address().port + '/v1/me';
+	const headers = { Authorization: 'Bearer test' };
+	const fields = {
+		phone: user.phone,
+		nickname: '想不出来名字的小刘✨',
+		email: '',
+		bio: '🧡🌱',
+		gender: '保密',
+		birthday: '2000-02-29',
+		region: '浙江',
+	};
+	const patch = (data) =>
+		fetch(url, {
+			method: 'PATCH',
+			headers: { ...headers, 'Content-Type': 'application/json' },
+			body: JSON.stringify(data),
+		});
+	assert.equal(
+		(await patch({ ...fields, birthday: '2001-02-29' })).status,
+		400,
+	);
+	assert.equal(
+		(await patch({ ...fields, birthday: '2099-01-01' })).status,
+		400,
+	);
+	assert.equal((await patch({ ...fields, phone: '18100000001' })).status, 409);
+	assert.equal((await patch(fields)).status, 200);
+	assert.equal(user.nickname, fields.nickname);
+	const form = new FormData();
+	for (const [key, value] of Object.entries(fields)) form.set(key, value);
+	form.set(
+		'avatar',
+		new Blob([Buffer.from('ffd8ff', 'hex'), Buffer.alloc(65536)], {
+			type: 'image/jpeg',
+		}),
+		'crop.jpg',
+	);
+	const saved = await fetch(url, { method: 'PATCH', headers, body: form });
+	assert.equal(saved.status, 200);
+	assert.deepEqual(await (await fetch(url, { headers })).json(), {
+		...fields,
+		email: null,
+		avatarUri: 'signed',
+	});
+	const legacy = await patch({ nickname: '✦', phone: user.phone, email: '' });
+	assert.equal((await legacy.json()).bio, fields.bio);
+});
