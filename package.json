@@ -2,6 +2,13 @@
   "name": "my-app",
   "version": "1.0.0",
   "main": "expo-router/entry",
+  "expo": {
+    "autolinking": {
+      "android": {
+        "buildFromSource": ["expo-.*"]
+      }
+    }
+  },
   "dependencies": {
     "@expo/ui": "~58.0.30",
     "antd-mobile": "^5.43.0",

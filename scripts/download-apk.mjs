@@ -8,14 +8,19 @@ async function download() {
 	let output = '';
 	stdin.setEncoding('utf8');
 	for await (const chunk of stdin) output += chunk;
-	const [build] = JSON.parse(output || '[]');
+	const [build] = JSON.parse(output.trim() || '[]');
+	if (!build) throw new Error('EAS 没有返回构建记录，请查看上方日志。');
+	if (build.status !== 'FINISHED') {
+		const detail = [build.error?.errorCode, build.error?.message]
+			.filter(Boolean)
+			.join(' · ');
+		throw new Error(
+			`EAS 构建未完成（${build.status}）\n${detail || '请查看上方构建日志中的失败步骤。'}`,
+		);
+	}
 	const url =
-		build?.artifacts?.applicationArchiveUrl ?? build?.artifacts?.buildUrl;
-	if (
-		build?.status !== 'FINISHED' ||
-		!url ||
-		!/^[a-zA-Z0-9-]+$/.test(build.id)
-	) {
+		build.artifacts?.applicationArchiveUrl ?? build.artifacts?.buildUrl;
+	if (!url || !build.id || !/^[a-zA-Z0-9-]+$/.test(build.id)) {
 		throw new Error('没有可下载的 APK，请检查上方 EAS 构建日志。');
 	}
 	const file = resolve('dist', '趣计划-' + build.id + '.apk');
