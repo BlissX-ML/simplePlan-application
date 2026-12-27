@@ -1,60 +1,44 @@
-import { Tabs, TabList, TabTrigger, TabSlot } from 'expo-router/ui';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Tabs } from 'expo-router';
+import { Image } from 'react-native';
+
+const tabs = [
+	{
+		name: 'index',
+		title: '首页',
+		icon: require('@/assets/icons/homeIcon.png'),
+	},
+	{ name: 'plan', title: '计划', icon: require('@/assets/icons/plan.png') },
+	{ name: 'me', title: '我的', icon: require('@/assets/icons/meIcon.png') },
+];
 
 export default function AppTabs() {
 	return (
-		<Tabs style={styles.page}>
-			{/* Current tab content. */}
-			<TabSlot style={styles.page} />
-			<TabList asChild>
-				<View style={styles.tabList}>
-					<TabTrigger
-						name="home"
-						href="/(tabs)/index"
-						asChild
-					>
-						<Pressable style={styles.tab}>
-							<Text style={styles.label}>首页</Text>
-						</Pressable>
-					</TabTrigger>
-					<TabTrigger
-						name="plan"
-						href="/plan"
-						asChild
-					>
-						<Pressable style={styles.tab}>
-							<Text style={styles.label}>计划</Text>
-						</Pressable>
-					</TabTrigger>
-					<TabTrigger
-						name="me"
-						href="/me"
-						asChild
-					>
-						<Pressable style={styles.tab}>
-							<Text style={styles.label}>我的</Text>
-						</Pressable>
-					</TabTrigger>
-				</View>
-			</TabList>
+		<Tabs
+			screenOptions={{
+				headerShown: false,
+				tabBarLabelPosition: 'below-icon',
+				tabBarActiveTintColor: '#354c6e',
+				tabBarInactiveTintColor: '#788498',
+				tabBarStyle: { height: 66, paddingTop: 6, paddingBottom: 6 },
+				tabBarLabelStyle: { fontSize: 12, textAlign: 'center' },
+			}}
+		>
+			{tabs.map(({ name, title, icon }) => (
+				<Tabs.Screen
+					key={name}
+					name={name}
+					options={{
+						title,
+						tabBarIcon: ({ color }) => (
+							<Image
+								source={icon}
+								style={{ width: 22, height: 22, tintColor: color }}
+								resizeMode="contain"
+							/>
+						),
+					}}
+				/>
+			))}
 		</Tabs>
 	);
 }
-
-const styles = StyleSheet.create({
-	page: {
-		flex: 1,
-	},
-	tabList: {
-		flexDirection: 'row',
-	},
-	tab: {
-		flex: 1,
-		alignItems: 'center',
-		padding: 16,
-	},
-	label: {
-		fontSize: 14,
-		color: '#000000',
-	},
-});

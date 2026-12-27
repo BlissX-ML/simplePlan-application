@@ -115,7 +115,7 @@ export function EditPlanTagPopup({
 						containerStyle={styles.dropdownList}
 						selectedTextStyle={styles.dropdownText}
 						itemTextStyle={styles.dropdownText}
-						placeholderStyle={styles.hint}
+						placeholderStyle={[styles.hint, styles.placeholder]}
 						accessibilityLabel="当前状态"
 					/>
 				</ClearableField>
@@ -154,7 +154,13 @@ export function EditPlanTagPopup({
 							accessibilityRole="button"
 							accessibilityLabel={field.label}
 						>
-							<Text style={draft[field.key] ? styles.dateText : styles.hint}>
+							<Text
+								style={
+									draft[field.key]
+										? styles.dateText
+										: [styles.hint, styles.placeholder]
+								}
+							>
 								{draft[field.key] ?? '选择日期'}
 							</Text>
 						</Pressable>

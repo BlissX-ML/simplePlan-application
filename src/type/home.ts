@@ -15,10 +15,13 @@ export type CalendarToolbarProps = {
 };
 
 export type MonthSelectorProps = {
+	day?: number;
+	title?: string;
+	yearOnly?: boolean;
 	year: number;
 	month: number;
-	onConfirm: (year: number, month: number) => void;
+	onConfirm: (year: number, month: number, day: number) => void;
 	onClose: () => void;
 };
 
-export type MonthSelectorMode = 'year' | 'month';
+export type MonthSelectorMode = 'year' | 'month' | 'day';

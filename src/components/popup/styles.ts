@@ -150,6 +150,7 @@ export const styles = StyleSheet.create({
 		borderRadius: 5,
 		backgroundColor: '#fafbfc',
 	},
+	placeholder: { color: '#a1a9b5' },
 	dateText: {
 		fontSize: 14,
 		lineHeight: 22,

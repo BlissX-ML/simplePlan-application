@@ -127,6 +127,7 @@ export function AccountPopup({
 					autoCapitalize="none"
 					keyboardType="email-address"
 					value={draft.email}
+					placeholderTextColor="#a1a9b5"
 					placeholder="请输入邮箱"
 					editable={!saving}
 					onChangeText={(email) =>

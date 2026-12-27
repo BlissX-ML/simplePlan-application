@@ -152,6 +152,7 @@ export function AddPlanPopup({
 						setTitle(value);
 						setError('');
 					}}
+					placeholderTextColor="#a1a9b5"
 					placeholder="写下你想完成的事"
 					maxLength={200}
 					editable={!pending}
@@ -164,6 +165,7 @@ export function AddPlanPopup({
 				<TextInput
 					value={notes}
 					onChangeText={setNotes}
+					placeholderTextColor="#a1a9b5"
 					placeholder="补充细节、下一步或完成标准"
 					multiline
 					maxLength={1000}

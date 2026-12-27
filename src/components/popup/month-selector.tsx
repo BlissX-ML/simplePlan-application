@@ -1,3 +1,5 @@
+import { CalendarGrid } from '@/components/date/calendar-grid';
+import { getCurrentDate } from '@/utils/date';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { MIN_YEAR, MAX_YEAR } from '@/constants/date';
@@ -7,18 +9,25 @@ import { monthStyles as styles } from './styles';
 
 const months = Array.from({ length: 12 }, (_, index) => index + 1);
 
-// 首页切换年月的弹窗：只改草稿，确认后再更新日历。
+const monthNames = '一 二 三 四 五 六 七 八 九 十 十一 十二'.split(' ');
 export function MonthSelector({
 	year,
 	month,
 	onConfirm,
 	onClose,
 	yearOnly = false,
-}: MonthSelectorProps & { yearOnly?: boolean }) {
+	day,
+	title,
+}: MonthSelectorProps) {
 	const [draftYear, setDraftYear] = useState(year);
 	const [draftMonth, setDraftMonth] = useState(month);
+	const [draftDay, setDraftDay] = useState(day ?? 1);
+	const validDay = Math.min(
+		draftDay,
+		new Date(draftYear, draftMonth, 0).getDate(),
+	);
 	const [mode, setMode] = useState<MonthSelectorMode>(
-		yearOnly ? 'year' : 'month',
+		yearOnly ? 'year' : day ? 'day' : 'month',
 	);
 	const [yearStart, setYearStart] = useState(
 		MIN_YEAR + Math.floor((year - MIN_YEAR) / 12) * 12,
@@ -32,14 +41,25 @@ export function MonthSelector({
 		values.slice(9, 12),
 	];
 	const previousDisabled =
-		mode === 'month' ? draftYear <= MIN_YEAR : yearStart <= MIN_YEAR;
+		mode === 'day'
+			? draftYear === MIN_YEAR && draftMonth === 1
+			: mode === 'month'
+				? draftYear <= MIN_YEAR
+				: yearStart <= MIN_YEAR;
 	const nextDisabled =
-		mode === 'month' ? draftYear >= MAX_YEAR : yearStart + 12 > MAX_YEAR;
+		mode === 'day'
+			? draftYear === MAX_YEAR && draftMonth === 12
+			: mode === 'month'
+				? draftYear >= MAX_YEAR
+				: yearStart + 12 > MAX_YEAR;
 
-	// 月份模式切上一年/下一年，年份模式切上一组/下一组年份。
-	function moveYear(direction: number) {
+	function movePage(direction: number) {
 		if (mode === 'year') setYearStart(yearStart + direction * 12);
-		else setDraftYear(draftYear + direction);
+		else if (mode === 'day') {
+			const next = new Date(draftYear, draftMonth - 1 + direction, 1);
+			setDraftMonth(next.getMonth() + 1);
+			setDraftYear(next.getFullYear());
+		} else setDraftYear(draftYear + direction);
 	}
 
 	function showYears() {
@@ -51,83 +71,110 @@ export function MonthSelector({
 		if (mode === 'year') {
 			setDraftYear(value);
 			if (!yearOnly) setMode('month');
-		} else setDraftMonth(value);
+		} else {
+			setDraftMonth(value);
+			if (day) setMode('day');
+		}
 	}
 
 	return (
 		<Popup
-			title={yearOnly ? '选择年份' : '选择年月'}
+			autoHeight
+			title={title ?? (yearOnly ? '选择年份' : '选择年月')}
 			onClose={onClose}
-			onConfirm={() => onConfirm(draftYear, draftMonth)}
+			onConfirm={() => onConfirm(draftYear, draftMonth, validDay)}
 		>
 			<View style={styles.header}>
 				<Pressable
-					onPress={() => moveYear(-1)}
+					onPress={() => movePage(-1)}
 					disabled={previousDisabled}
 					accessibilityRole="button"
-					accessibilityLabel={mode === 'year' ? '上一组年份' : '上一年'}
+					accessibilityLabel={
+						mode === 'year'
+							? '上一组年份'
+							: mode === 'day'
+								? '上个月'
+								: '上一年'
+					}
 					style={[styles.arrowButton, previousDisabled && styles.disabled]}
 				>
 					<View style={styles.arrowLeft} />
 				</Pressable>
 				<Pressable
-					onPress={showYears}
+					onPress={mode === 'day' ? () => setMode('month') : showYears}
 					disabled={yearOnly}
 					accessibilityRole="button"
-					accessibilityLabel="选择年份"
+					accessibilityLabel={mode === 'day' ? '选择月份' : '选择年份'}
 					style={styles.yearButton}
 				>
 					<Text style={styles.yearText}>
 						{mode === 'year'
-							? `${yearStart} — ${Math.min(yearStart + 11, MAX_YEAR)}`
-							: `${draftYear}年`}
+							? `${yearStart} ～ ${Math.min(yearStart + 11, MAX_YEAR)}`
+							: mode === 'day'
+								? `${draftYear}年${draftMonth}月`
+								: `${draftYear}年`}
 					</Text>
 				</Pressable>
 				<Pressable
-					onPress={() => moveYear(1)}
+					onPress={() => movePage(1)}
 					disabled={nextDisabled}
 					accessibilityRole="button"
-					accessibilityLabel={mode === 'year' ? '下一组年份' : '下一年'}
+					accessibilityLabel={
+						mode === 'year'
+							? '下一组年份'
+							: mode === 'day'
+								? '下个月'
+								: '下一年'
+					}
 					style={[styles.arrowButton, nextDisabled && styles.disabled]}
 				>
 					<View style={styles.arrowRight} />
 				</Pressable>
 			</View>
-			<View style={styles.grid}>
-				{rows.map((row, index) => (
-					<View
-						key={index}
-						style={styles.row}
-					>
-						{row.map((value) => {
-							const selected =
-								value === (mode === 'month' ? draftMonth : draftYear);
-							const disabled = mode === 'year' && value > MAX_YEAR;
-							return (
-								<Pressable
-									key={value}
-									disabled={disabled}
-									onPress={() => selectValue(value)}
-									accessibilityRole="button"
-									accessibilityState={{ selected, disabled }}
-									style={[
-										styles.option,
-										selected && styles.selectedOption,
-										disabled && styles.disabled,
-									]}
-								>
-									<Text
-										style={[styles.optionText, selected && styles.selectedText]}
+			{mode === 'day' ? (
+				<CalendarGrid
+					date={getCurrentDate(new Date(draftYear, draftMonth - 1, validDay))}
+					onChange={(selected) => setDraftDay(selected.date)}
+				/>
+			) : (
+				<View style={styles.grid}>
+					{rows.map((row, index) => (
+						<View
+							key={index}
+							style={styles.row}
+						>
+							{row.map((value) => {
+								const selected =
+									value === (mode === 'month' ? draftMonth : draftYear);
+								const disabled = mode === 'year' && value > MAX_YEAR;
+								return (
+									<Pressable
+										key={value}
+										disabled={disabled}
+										onPress={() => selectValue(value)}
+										accessibilityRole="button"
+										accessibilityState={{ selected, disabled }}
+										style={[
+											styles.option,
+											selected && styles.selectedOption,
+											disabled && styles.disabled,
+										]}
 									>
-										{value}
-										{mode === 'month' ? '月' : ''}
-									</Text>
-								</Pressable>
-							);
-						})}
-					</View>
-				))}
-			</View>
+										<Text
+											style={[
+												styles.optionText,
+												selected && styles.selectedText,
+											]}
+										>
+											{mode === 'month' ? monthNames[value - 1] + '月' : value}
+										</Text>
+									</Pressable>
+								);
+							})}
+						</View>
+					))}
+				</View>
+			)}
 		</Popup>
 	);
 }

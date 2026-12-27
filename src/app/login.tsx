@@ -1,3 +1,4 @@
+import { PasswordInput } from '@/components/account/password-input';
 import { useState } from 'react';
 import {
 	Pressable,
@@ -53,6 +54,7 @@ export default function LoginScreen() {
 						onChangeText={(value) =>
 							setPhone(value.replace(/\D/g, '').slice(0, 11))
 						}
+						placeholderTextColor="#a1a9b5"
 						placeholder="请输入手机号"
 						accessibilityLabel="手机号"
 						keyboardType="phone-pad"
@@ -61,15 +63,15 @@ export default function LoginScreen() {
 						editable={!pending}
 						style={styles.input}
 					/>
-					<TextInput
+					<PasswordInput
 						value={password}
 						onChangeText={setPassword}
+						placeholderTextColor="#a1a9b5"
 						placeholder="请输入密码"
 						accessibilityLabel="密码"
 						autoComplete="current-password"
 						autoCapitalize="none"
 						autoCorrect={false}
-						secureTextEntry
 						maxLength={128}
 						editable={!pending}
 						onSubmitEditing={logIn}

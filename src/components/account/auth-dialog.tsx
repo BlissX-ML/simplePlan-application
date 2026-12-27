@@ -1,3 +1,4 @@
+import { PasswordInput } from '@/components/account/password-input';
 import { useState } from 'react';
 import {
 	KeyboardAvoidingView,
@@ -109,13 +110,14 @@ export function AuthDialog({
 									onChangeText={(value) =>
 										setPhone(value.replace(/\D/g, '').slice(0, 11))
 									}
+									placeholderTextColor="#a1a9b5"
 									placeholder="请输入手机号"
 									accessibilityLabel="手机号"
 									keyboardType="phone-pad"
 									autoComplete="tel-national"
 									maxLength={11}
 									editable={!pending}
-									style={styles.input}
+									style={[styles.input, styles.fieldControl]}
 								/>
 							</View>
 							<View style={styles.field}>
@@ -125,13 +127,14 @@ export function AuthDialog({
 								>
 									密码：
 								</Text>
-								<TextInput
+								<PasswordInput
+									containerStyle={styles.fieldControl}
 									value={password}
 									onChangeText={setPassword}
+									placeholderTextColor="#a1a9b5"
 									placeholder="请输入密码"
 									accessibilityLabel="密码"
 									autoComplete="new-password"
-									secureTextEntry
 									autoCapitalize="none"
 									autoCorrect={false}
 									maxLength={PASSWORD_MAX_LENGTH}
@@ -147,13 +150,14 @@ export function AuthDialog({
 								>
 									密码验证：
 								</Text>
-								<TextInput
+								<PasswordInput
+									containerStyle={styles.fieldControl}
 									value={confirmation}
 									onChangeText={setConfirmation}
+									placeholderTextColor="#a1a9b5"
 									placeholder="请再次输入密码"
 									accessibilityLabel="密码验证"
 									autoComplete="new-password"
-									secureTextEntry
 									autoCapitalize="none"
 									autoCorrect={false}
 									maxLength={PASSWORD_MAX_LENGTH}
@@ -224,8 +228,8 @@ const styles = StyleSheet.create({
 	field: { flexDirection: 'row', alignItems: 'center', gap: 8 },
 	label: { width: 76, color: '#283343', fontSize: 14 },
 	hint: { color: '#556579', fontSize: 13, lineHeight: 19 },
+	fieldControl: { flex: 1 },
 	input: {
-		flex: 1,
 		minHeight: 44,
 		paddingHorizontal: 10,
 		borderWidth: 1,

@@ -112,7 +112,12 @@ export function EditGoalPopup({
 								accessibilityLabel={field.label}
 								onPress={() => setDateField(field)}
 							>
-								<Text style={styles.dateText}>
+								<Text
+									style={[
+										styles.dateText,
+										!datesDraft[field.key] && styles.placeholder,
+									]}
+								>
 									{datesDraft[field.key] ?? '选择日期'}
 								</Text>
 							</Pressable>

@@ -44,7 +44,7 @@ export function PlanDateInput({
 				accessibilityRole="button"
 				accessibilityHint={label}
 			>
-				<Text style={styles.dateText}>
+				<Text style={[styles.dateText, !!placeholder && styles.placeholder]}>
 					{placeholder ?? date.format(monthly ? 'YYYY年M月' : 'YYYY年')}
 				</Text>
 			</Pressable>
