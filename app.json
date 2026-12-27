@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "SimplePlan",
+    "name": "趣计划",
     "slug": "my-app",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -28,7 +28,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "允许 SimplePlan 从相册选择账户头像",
+          "photosPermission": "允许 趣计划 从相册选择头像和背景图",
           "cameraPermission": false,
           "microphonePermission": false
         }
@@ -45,6 +45,17 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "5d39910b-8ff6-4616-9cd9-c3a0e956dd24"
+      }
+    },
+    "owner": "gorgeousliu"
   }
 }

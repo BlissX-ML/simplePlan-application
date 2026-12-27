@@ -1,3 +1,4 @@
+import { SkyHeader } from '@/components/sky';
 import { PasswordInput } from '@/components/account/password-input';
 import { useState } from 'react';
 import {
@@ -37,11 +38,15 @@ export default function LoginScreen() {
 	}
 
 	return (
-		<SafeAreaView style={common.screen}>
+		<SafeAreaView
+			style={common.screen}
+			edges={['left', 'right', 'bottom']}
+		>
 			<ScrollView
 				keyboardShouldPersistTaps="handled"
 				contentContainerStyle={styles.page}
 			>
+				<SkyHeader title="趣计划" />
 				<View style={styles.form}>
 					<Text
 						style={styles.title}
@@ -125,34 +130,48 @@ export default function LoginScreen() {
 }
 
 const styles = StyleSheet.create({
-	page: { flexGrow: 1, justifyContent: 'center', padding: 24 },
-	form: { alignSelf: 'center', width: '100%', maxWidth: 400, gap: 14 },
+	page: {
+		flexGrow: 1,
+		padding: 16,
+		width: '100%',
+		maxWidth: 480,
+		alignSelf: 'center',
+	},
+	form: {
+		alignSelf: 'center',
+		width: '100%',
+		marginTop: -10,
+		backgroundColor: 'white',
+		borderRadius: 22,
+		padding: 22,
+		gap: 16,
+	},
 	title: {
-		fontSize: 29,
+		fontSize: 22,
 		fontWeight: '700',
-		color: '#283343',
+		color: '#172943',
 		marginBottom: 12,
 	},
 	input: {
 		minHeight: 50,
 		paddingHorizontal: 14,
-		backgroundColor: '#ffffff',
-		borderRadius: 6,
+		backgroundColor: '#f5f8fd',
+		borderRadius: 14,
 		borderWidth: 1,
 		borderColor: '#dfe5ee',
-		color: '#283343',
+		color: '#172943',
 	},
 	submit: {
 		minHeight: 48,
 		justifyContent: 'center',
 		alignItems: 'center',
-		borderRadius: 6,
-		backgroundColor: '#354c6e',
+		borderRadius: 14,
+		backgroundColor: '#2866e8',
 	},
 	submitText: { color: '#ffffff', fontSize: 16, fontWeight: '600' },
 	disabled: { opacity: 0.5 },
 	error: { color: '#b23e46', fontSize: 13 },
 	links: { flexDirection: 'row', justifyContent: 'space-between' },
 	link: { minHeight: 44, justifyContent: 'center' },
-	linkText: { color: '#354c6e', fontSize: 14 },
+	linkText: { color: '#2866e8', fontSize: 14 },
 });

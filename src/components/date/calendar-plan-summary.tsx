@@ -4,7 +4,59 @@ import { Pressable, Text, View } from 'react-native';
 import { usePlanStore } from '@/stores/plan';
 import { getTasksInPeriod } from '@/utils/plan-date';
 import { getCurrentDate } from '@/utils/date';
-import { calendarPlanSummaryStyles as styles } from './styles';
+import { Icon } from '@/components/sky';
+const colors = [
+	['#2866e8', '#e3edff'],
+	['#1fa99d', '#dff4f1'],
+	['#fc9951', '#ffefde'],
+];
+function Ring({ fraction, index }: { fraction: number; index: number }) {
+	const [color, track] = colors[index];
+	return (
+		<View
+			style={{
+				width: 72,
+				height: 72,
+				position: 'absolute',
+				borderRadius: 36,
+				borderWidth: 6,
+				borderColor: track,
+			}}
+		>
+			{[0, 1].map((i) => {
+				const amount = Math.max(0, Math.min(1, fraction * 2 - i));
+				if (!amount) return null;
+				return (
+					<View
+						key={i}
+						style={{
+							position: 'absolute',
+							overflow: 'hidden',
+							top: -6,
+							left: i ? -6 : 30,
+							height: 72,
+							width: 36,
+						}}
+					>
+						<View
+							style={{
+								width: 72,
+								height: 72,
+								left: i ? 0 : -36,
+								borderRadius: 36,
+								borderWidth: 6,
+								borderColor: 'transparent',
+								borderLeftColor: color,
+								borderTopColor: color,
+								transform: [{ rotate: amount * 180 - 45 + i * 180 + 'deg' }],
+							}}
+						/>
+					</View>
+				);
+			})}
+		</View>
+	);
+}
 
 export function CalendarPlanSummary() {
 	const date = getCurrentDate();
@@ -33,42 +85,72 @@ export function CalendarPlanSummary() {
 	] as const;
 
 	return (
-		<View>
-			{planSummaryRows.map((summary) => {
-				const taskCount = summary.tasks.length;
-				const completedCount = summary.tasks.filter(
-					(task) => task.completed,
-				).length;
-				const completedPercent =
-					taskCount > 0
-						? Number(((completedCount / taskCount) * 100).toFixed(2))
-						: 0;
-
+		<View style={{ flexDirection: 'row', paddingTop: 9 }}>
+			{planSummaryRows.map(({ category, label, tasks }, index) => {
+				const count = tasks.filter((t) => t.completed).length;
 				return (
-					<View
-						key={summary.label}
-						style={styles.summary}
+					<Link
+						key={category}
+						href="/plan"
+						asChild
+						onPress={() => {
+							setPlanDate(date);
+							setPlanTab(category);
+						}}
 					>
-						<Text style={styles.date}>
-							{summary.label}
-							<Text style={styles.progress}>
-								{taskCount > 0 ? ` · 已完成 ${completedPercent}%` : ' · 无任务'}
-							</Text>
-						</Text>
-						<Link
-							href="/plan"
-							onPress={() => {
-								setPlanDate(date);
-								setPlanTab(summary.category);
-							}}
-							asChild
+						<Pressable
+							accessibilityLabel={
+								label + '计划，共' + tasks.length + '项，已完成' + count + '项'
+							}
+							style={{ flex: 1, alignItems: 'center', gap: 14 }}
 						>
-							<Pressable style={styles.link}>
-								<Text style={styles.linkText}>查看计划</Text>
-								<View style={styles.arrow} />
-							</Pressable>
-						</Link>
-					</View>
+							<View
+								style={{
+									height: 72,
+									width: 72,
+									alignItems: 'center',
+									justifyContent: 'center',
+								}}
+							>
+								<Ring
+									fraction={tasks.length ? count / tasks.length : 0}
+									index={index}
+								/>
+								<Text
+									adjustsFontSizeToFit
+									numberOfLines={1}
+									style={{ maxWidth: 54, fontSize: 13, color: '#51647d' }}
+								>
+									{tasks.length ? (
+										<>
+											<Text
+												style={{
+													fontSize: 20,
+													fontWeight: '700',
+													color: '#172943',
+												}}
+											>
+												{count}
+											</Text>{' '}
+											/ {tasks.length}
+										</>
+									) : (
+										'暂无'
+									)}
+								</Text>
+							</View>
+							<View
+								style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}
+							>
+								<Text style={{ color: '#172943' }}>{label}</Text>
+								<Icon
+									name="right"
+									size={13}
+									color="#63758c"
+								/>
+							</View>
+						</Pressable>
+					</Link>
 				);
 			})}
 		</View>

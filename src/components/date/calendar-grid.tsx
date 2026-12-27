@@ -1,3 +1,5 @@
+import type { Task } from '@/type/plan';
+import { getDateKey, isTaskActiveOnDate } from '@/utils/plan-date';
 import { Pressable, Text, View } from 'react-native';
 
 import type { CalendarGridProps } from '@/type/home';
@@ -6,7 +8,11 @@ import { getCurrentDate, getMonthDays } from '@/utils/date';
 
 const weekdayLabels = ['一', '二', '三', '四', '五', '六', '日'];
 
-export function CalendarGrid({ date, onChange }: CalendarGridProps) {
+export function CalendarGrid({
+	date,
+	onChange,
+	tasks,
+}: CalendarGridProps & { tasks?: Task[] }) {
 	const today = getCurrentDate();
 	const days = getMonthDays(date.year, date.month);
 	const rows = Array.from({ length: days.length / 7 }, (_, i) =>
@@ -31,6 +37,8 @@ export function CalendarGrid({ date, onChange }: CalendarGridProps) {
 					style={styles.row}
 				>
 					{row.map((day, columnIndex) => {
+						const key =
+							day && tasks ? getDateKey({ ...date, date: day }) : null;
 						const selected = date.date === day;
 						return (
 							<View
@@ -66,6 +74,20 @@ export function CalendarGrid({ date, onChange }: CalendarGridProps) {
 										>
 											{day}
 										</Text>
+										{!selected &&
+										key &&
+										tasks?.some((t) => isTaskActiveOnDate(t, key)) ? (
+											<View
+												style={{
+													position: 'absolute',
+													bottom: 2,
+													width: 4,
+													height: 4,
+													borderRadius: 2,
+													backgroundColor: '#2866e8',
+												}}
+											/>
+										) : null}
 									</Pressable>
 								) : null}
 							</View>

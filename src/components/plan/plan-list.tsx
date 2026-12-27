@@ -1,29 +1,106 @@
-import { Text, View } from 'react-native';
+import { Icon } from '@/components/sky';
+import { Pressable, Text, View } from 'react-native';
 import type { Task } from '@/type/plan';
 import { TaskRow } from './task-row';
 import { styles } from './styles';
 
 type Props = {
 	tasks: Task[];
+	hidden: boolean;
+	onExpand: () => void;
+	onSort?: () => void;
 	onToggle: (taskId: number) => void;
 	onEdit?: (task: Task) => void;
 };
 
-export function PlanList({ tasks, onToggle, onEdit }: Props) {
-	return (
+export function PlanList({
+	tasks,
+	hidden,
+	onExpand,
+	onSort,
+	onToggle,
+	onEdit,
+}: Props) {
+	const pending = tasks.filter((t) => !t.completed),
+		done = tasks.filter((t) => t.completed);
+	const rows = (items: Task[]) => (
 		<View style={[styles.list, styles.checklist]}>
-			{tasks.length === 0 ? (
-				<Text style={styles.hint}>暂无计划，点击右下角＋添加</Text>
-			) : null}
-			{tasks.map((task, index) => (
+			{items.map((task, index) => (
 				<TaskRow
 					key={task.id}
 					task={task}
 					index={index}
 					onToggle={() => onToggle(task.id)}
-					onEdit={onEdit ? () => onEdit(task) : undefined}
+					onEdit={() => onEdit?.(task)}
 				/>
 			))}
+		</View>
+	);
+	return (
+		<View style={{ gap: 8 }}>
+			<View
+				style={{
+					flexDirection: 'row',
+					alignItems: 'center',
+					justifyContent: 'space-between',
+					paddingHorizontal: 7,
+					minHeight: 36,
+				}}
+			>
+				<Text style={styles.goalTitle}>
+					待办 <Text style={{ color: '#63758c' }}>{pending.length}</Text>
+				</Text>
+				{onSort ? (
+					<Pressable
+						onPress={onSort}
+						accessibilityRole="button"
+						hitSlop={6}
+						style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}
+					>
+						<Icon
+							name="sort"
+							size={17}
+							color="#51647d"
+						/>
+						<Text style={{ color: '#51647d' }}>排序</Text>
+					</Pressable>
+				) : null}
+			</View>
+			{pending.length ? (
+				rows(pending)
+			) : (
+				<View style={styles.list}>
+					<Text style={styles.hint}>
+						{done.length ? '全部完成了' : '暂无计划，点击下方添加计划'}
+					</Text>
+				</View>
+			)}
+			{done.length ? (
+				<>
+					<Pressable
+						onPress={onExpand}
+						accessibilityRole="button"
+						accessibilityState={{ expanded: !hidden }}
+						style={{
+							flexDirection: 'row',
+							gap: 8,
+							alignItems: 'center',
+							paddingLeft: 7,
+							minHeight: 44,
+						}}
+					>
+						<Text style={{ color: '#51647d', fontSize: 16, fontWeight: '600' }}>
+							已完成 {done.length}
+						</Text>
+						<Icon
+							name={hidden ? 'right' : 'down'}
+							size={15}
+							color="#51647d"
+						/>
+					</Pressable>
+					{hidden ? null : rows(done)}
+				</>
+			) : null}
 		</View>
 	);
 }

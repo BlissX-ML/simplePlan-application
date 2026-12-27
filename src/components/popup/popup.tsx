@@ -1,3 +1,4 @@
+import { Icon } from '@/components/sky';
 import { useEffect } from 'react';
 import { useIsFocused } from 'expo-router';
 import {
@@ -82,10 +83,23 @@ export function Popup({
 							<Text style={styles.title}>{title}</Text>
 							<Pressable
 								onPress={onClose}
-								style={styles.textButton}
+								accessibilityLabel="取消"
+								style={[
+									styles.textButton,
+									{
+										borderRadius: 20,
+										alignItems: 'center',
+										width: 40,
+										backgroundColor: '#eff3f9',
+									},
+								]}
 								accessibilityRole="button"
 							>
-								<Text style={styles.hint}>取消</Text>
+								<Icon
+									name="close"
+									color="#51647d"
+									size={18}
+								/>
 							</Pressable>
 						</View>
 						{scroll ? (

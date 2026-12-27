@@ -126,6 +126,17 @@ test('profile PATCH handles symbols, dates and multipart fields, then GET return
 			headers: { ...headers, 'Content-Type': 'application/json' },
 			body: JSON.stringify(data),
 		});
+	for (const tags of ['甲 乙 丙 丁 戊 己', '字'.repeat(31)]) {
+		assert.equal((await patch({ ...fields, tags })).status, 400);
+	}
+	const fullTags = ['甲', '乙', '丙', '丁', '趣'.repeat(25) + '✨'];
+	assert.equal(
+		(await patch({ ...fields, tags: fullTags.join('，') + ' 甲' })).status,
+		200,
+	);
+	assert.equal(user.tags, fullTags.join(' '));
+	assert.equal((await patch({ ...fields, tags: '' })).status, 200);
+	assert.equal(user.tags, null);
 	assert.equal(
 		(await patch({ ...fields, birthday: '2001-02-29' })).status,
 		400,

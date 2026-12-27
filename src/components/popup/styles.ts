@@ -20,8 +20,8 @@ export const styles = StyleSheet.create({
 		maxWidth: 480,
 		padding: 20,
 		gap: 12,
-		borderTopLeftRadius: 20,
-		borderTopRightRadius: 20,
+		borderTopLeftRadius: 28,
+		borderTopRightRadius: 28,
 		backgroundColor: '#ffffff',
 	},
 	header: {
@@ -31,7 +31,7 @@ export const styles = StyleSheet.create({
 	},
 	title: {
 		flex: 1,
-		fontSize: 18,
+		fontSize: 21,
 		fontWeight: '600',
 		color: '#222b38',
 	},
@@ -47,6 +47,12 @@ export const styles = StyleSheet.create({
 	content: {
 		gap: 20,
 		paddingVertical: 4,
+	},
+	optionLine: {
+		flexDirection: 'row',
+		alignItems: 'center',
+		minHeight: 48,
+		gap: 10,
 	},
 	field: {
 		gap: 8,
@@ -72,15 +78,15 @@ export const styles = StyleSheet.create({
 		borderWidth: 1,
 		borderColor: '#dfe5ee',
 		borderRadius: 12,
-		backgroundColor: '#fafbfc',
+		backgroundColor: '#f4f7fc',
 		fontSize: 14,
-		color: '#283343',
+		color: '#172943',
 	},
 	textarea: {
 		minHeight: 88,
 		textAlignVertical: 'top',
 	},
-	planNameInput: { minHeight: 56, borderRadius: 5 },
+	planNameInput: { minHeight: 56, borderRadius: 14 },
 	editPlanFields: { gap: 18, paddingVertical: 14 },
 	tagFields: { gap: 12 },
 	compactControl: {
@@ -95,8 +101,8 @@ export const styles = StyleSheet.create({
 		alignItems: 'center',
 		borderWidth: 1,
 		borderColor: '#dfe5ee',
-		borderRadius: 5,
-		backgroundColor: '#fafbfc',
+		borderRadius: 14,
+		backgroundColor: '#f4f7fc',
 	},
 	fieldControl: { flex: 1, minWidth: 0 },
 	fieldClear: {
@@ -111,15 +117,15 @@ export const styles = StyleSheet.create({
 		paddingHorizontal: 12,
 		borderWidth: 1,
 		borderColor: '#dfe5ee',
-		borderRadius: 5,
-		backgroundColor: '#fafbfc',
+		borderRadius: 14,
+		backgroundColor: '#f4f7fc',
 	},
 	dropdownList: {
 		// 下拉库在全屏 Modal 里多加了状态栏高度，这里抵消重复偏移。
 		marginTop: -(StatusBar.currentHeight || 0),
 		borderWidth: 1,
 		borderColor: '#dfe5ee',
-		borderRadius: 5,
+		borderRadius: 14,
 		overflow: 'hidden',
 		backgroundColor: '#ffffff',
 	},
@@ -127,7 +133,7 @@ export const styles = StyleSheet.create({
 		fontSize: 14,
 		lineHeight: 22,
 		includeFontPadding: false,
-		color: '#283343',
+		color: '#172943',
 	},
 	dropdownItem: {
 		minHeight: 48,
@@ -147,8 +153,8 @@ export const styles = StyleSheet.create({
 		justifyContent: 'center',
 		borderWidth: 1,
 		borderColor: '#dfe5ee',
-		borderRadius: 5,
-		backgroundColor: '#fafbfc',
+		borderRadius: 14,
+		backgroundColor: '#f4f7fc',
 	},
 	placeholder: { color: '#a1a9b5' },
 	dateText: {
@@ -174,15 +180,15 @@ export const styles = StyleSheet.create({
 		color: '#b23e46',
 	},
 	confirmButton: {
-		minHeight: 44,
+		minHeight: 52,
 		alignItems: 'center',
 		justifyContent: 'center',
-		borderRadius: 10,
-		backgroundColor: '#4b5d76',
+		borderRadius: 16,
+		backgroundColor: '#2866e8',
 	},
 	confirmText: {
-		fontSize: 15,
-		fontWeight: '500',
+		fontSize: 17,
+		fontWeight: '600',
 		color: '#ffffff',
 	},
 	note: {
@@ -201,7 +207,7 @@ export const styles = StyleSheet.create({
 	sortText: {
 		flex: 1,
 		fontSize: 14,
-		color: '#283343',
+		color: '#172943',
 	},
 	sortActions: {
 		flexDirection: 'row',
@@ -303,7 +309,7 @@ export const monthStyles = StyleSheet.create({
 	option: {
 		flex: 1,
 		height: 44,
-		borderRadius: 5,
+		borderRadius: 14,
 		alignItems: 'center',
 		justifyContent: 'center',
 		backgroundColor: '#f5f6f8',

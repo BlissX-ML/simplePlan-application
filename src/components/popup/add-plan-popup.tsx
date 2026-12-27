@@ -1,14 +1,16 @@
+import { Icon } from '@/components/sky';
+import { getCurrentDate } from '@/utils/date';
+import { getDateKey, validatePlanInput } from '@/utils/plan-date';
 import { useRef, useState } from 'react';
 import dayjs from 'dayjs';
 import { Dropdown } from 'react-native-element-dropdown';
-import { Keyboard, Text, TextInput, View } from 'react-native';
+import { Keyboard, Pressable, Text, TextInput, View } from 'react-native';
 import { planTabs } from '@/constants/plan';
 import { useAccountStore } from '@/stores/account';
 import { usePlanStore } from '@/stores/plan';
 import type { PlanInput, PlanTab } from '@/type/plan';
-import { validatePlanInput } from '@/utils/plan-date';
 import { saveNewPlan } from '@/utils/plans-api';
-import { PlanDateInput } from './plan-date-input';
+import { PlanDatePickerPopup } from './plan-date-input';
 import { Popup } from './popup';
 import { styles } from './styles';
 
@@ -27,6 +29,7 @@ export function AddPlanPopup({
 }: Props) {
 	const addPlan = usePlanStore((state) => state.addPlan);
 	const planNames = usePlanStore((state) => state.planNames);
+	const [dateOpen, setDateOpen] = useState(false);
 	const [category, setCategory] = useState(initialCategory);
 	const [date, setDate] = useState(initialDate);
 	const [title, setTitle] = useState('');
@@ -102,6 +105,7 @@ export function AddPlanPopup({
 	return (
 		<Popup
 			title="添加计划"
+			autoHeight
 			onClose={() => {
 				if (!saving.current) onClose();
 			}}
@@ -110,42 +114,7 @@ export function AddPlanPopup({
 			disabled={pending}
 		>
 			<View style={styles.field}>
-				<Text style={styles.label}>计划类型 *</Text>
-				<Dropdown
-					data={planTabs.map(({ value }) => ({
-						value,
-						label: planNames[value],
-					}))}
-					labelField="label"
-					valueField="value"
-					value={category}
-					disable={pending}
-					onChange={(item) => setCategory(item.value)}
-					onFocus={Keyboard.dismiss}
-					dropdownPosition="bottom"
-					maxHeight={240}
-					style={styles.dropdown}
-					containerStyle={styles.dropdownList}
-					selectedTextStyle={styles.dropdownText}
-					itemTextStyle={styles.dropdownText}
-					itemContainerStyle={styles.dropdownItem}
-					activeColor="#edf2f9"
-					accessibilityLabel="计划类型"
-				/>
-			</View>
-			<View
-				style={styles.field}
-				pointerEvents={pending ? 'none' : 'auto'}
-			>
-				<Text style={styles.label}>{dateLabel} *</Text>
-				<PlanDateInput
-					category={category}
-					value={date}
-					onChange={setDate}
-				/>
-			</View>
-			<View style={styles.field}>
-				<Text style={styles.label}>计划标题 *</Text>
+				<Text style={styles.label}>计划标题</Text>
 				<TextInput
 					value={title}
 					onChangeText={(value) => {
@@ -156,7 +125,10 @@ export function AddPlanPopup({
 					placeholder="写下你想完成的事"
 					maxLength={200}
 					editable={!pending}
-					style={styles.input}
+					style={[
+						styles.input,
+						{ fontSize: 16, minHeight: 54, borderColor: '#85abfa' },
+					]}
 					accessibilityLabel="计划标题"
 				/>
 			</View>
@@ -174,6 +146,81 @@ export function AddPlanPopup({
 					accessibilityLabel="备注"
 				/>
 			</View>
+			<View style={styles.optionLine}>
+				<Icon
+					name="type"
+					size={21}
+					color="#51647d"
+				/>
+				<Text style={styles.label}>计划类型</Text>
+				<Dropdown
+					data={planTabs.map(({ value }) => ({
+						value,
+						label: planNames[value],
+					}))}
+					labelField="label"
+					valueField="value"
+					value={category}
+					disable={pending}
+					onChange={(item) => setCategory(item.value)}
+					onFocus={Keyboard.dismiss}
+					dropdownPosition="auto"
+					maxHeight={240}
+					style={{ flex: 1, minHeight: 48 }}
+					containerStyle={styles.dropdownList}
+					selectedTextStyle={[
+						styles.dropdownText,
+						{ textAlign: 'right', paddingRight: 8, color: '#2866e8' },
+					]}
+					itemTextStyle={styles.dropdownText}
+					itemContainerStyle={styles.dropdownItem}
+					activeColor="#edf2f9"
+					accessibilityLabel="计划类型"
+				/>
+			</View>
+			<Pressable
+				accessibilityRole="button"
+				disabled={pending}
+				onPress={() => {
+					Keyboard.dismiss();
+					setDateOpen(true);
+				}}
+				style={styles.optionLine}
+			>
+				<Icon
+					name="calendar"
+					size={21}
+					color="#51647d"
+				/>
+				<Text style={styles.label}>{dateLabel}</Text>
+				<Text style={{ flex: 1, textAlign: 'right', color: '#2866e8' }}>
+					{category === 'daily' && date === getDateKey(getCurrentDate())
+						? '今天 · ' + dayjs(date).format('M 月 D 日')
+						: dayjs(date).format(
+								category === 'daily'
+									? 'YYYY年M月D日'
+									: category === 'monthly'
+										? 'YYYY年M月'
+										: 'YYYY年',
+							)}
+				</Text>
+				<Icon
+					name="right"
+					size={17}
+					color="#51647d"
+				/>
+			</Pressable>
+			{dateOpen ? (
+				<PlanDatePickerPopup
+					category={category}
+					value={date}
+					onClose={() => setDateOpen(false)}
+					onConfirm={(v) => {
+						setDate(v);
+						setDateOpen(false);
+					}}
+				/>
+			) : null}
 			{error ? (
 				<Text
 					accessibilityRole="alert"

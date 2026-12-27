@@ -1,3 +1,4 @@
+import { parseProfileTags } from './profile-tags.mjs';
 import { createHash } from 'node:crypto';
 import express from 'express';
 import multer from 'multer';
@@ -261,11 +262,22 @@ export function createApp({ accounts, avatars, login, plans }) {
 				return res.status(409).json({ message: '暂不支持修改登录手机号。' });
 
 			const details = {};
+			const rawTags = req.body.tags;
+			if (rawTags === undefined || rawTags === res.locals.account.tags) {
+				details.tags = res.locals.account.tags ?? null;
+			} else {
+				if (typeof rawTags !== 'string')
+					return res.status(400).json({ message: '标签格式不正确。' });
+				const parsed = parseProfileTags(rawTags);
+				if (parsed.error)
+					return res.status(400).json({ message: parsed.error });
+				details.tags = parsed.tags.join(' ') || null;
+			}
 			for (const [field, max] of Object.entries({
 				bio: 160,
 				gender: 8,
 				birthday: 10,
-				tags: 80,
+
 				region: 64,
 			})) {
 				const value =

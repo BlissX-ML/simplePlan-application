@@ -1,3 +1,4 @@
+import { Icon } from '@/components/sky';
 import { useState } from 'react';
 import {
 	ActivityIndicator,
@@ -40,18 +41,7 @@ export default function Plan() {
 	const store = usePlanStore();
 	const loadPlans = useAccountStore((state) => state.loadPlans);
 	const category = store.planTab;
-	const today = getCurrentDate();
-	const yearTasks = getTasksInPeriod(
-		store.tasksCategoryDetail.yearly,
-		today,
-		'year',
-	);
-	const completion = yearTasks.length
-		? Math.round(
-				(yearTasks.filter((task) => task.completed).length * 100) /
-					yearTasks.length,
-			)
-		: 0;
+
 	const date = store.planDate;
 	const dateKey = getDateKey(date);
 	const categoryTasks = store.tasksCategoryDetail[category];
@@ -61,6 +51,9 @@ export default function Plan() {
 		category === 'life'
 			? categoryTasks
 			: getTasksInPeriod(categoryTasks, date, period);
+	const completion = tasks.length
+		? Math.round((tasks.filter((t) => t.completed).length * 100) / tasks.length)
+		: 0;
 	const pageKey = `${category}:${category === 'daily' ? dateKey : category === 'monthly' ? dateKey.slice(0, 7) : category === 'yearly' ? date.year : ''}`;
 	const hideCompleted = hiddenCompleted[pageKey] ?? false;
 	const visibleTasks =
@@ -102,9 +95,11 @@ export default function Plan() {
 			store.tasksCategory.indexOf(a.value) -
 			store.tasksCategory.indexOf(b.value),
 	);
-	const left = orderedTabs.map(({ value }) => ({
-		label: store.planNames[value],
-		icon: { daily: '▦', monthly: '▤', yearly: '◇', life: '☆' }[value],
+	const tabs = orderedTabs.map(({ value, label }) => ({
+		label:
+			store.planNames[value] === label
+				? label.slice(0, 2)
+				: store.planNames[value],
 		selected: category === value,
 		onPress: () => store.setPlanTab(value),
 	}));
@@ -112,7 +107,7 @@ export default function Plan() {
 		{ label: '调整分类顺序', onPress: () => setDialog('categories') },
 		{ label: '刷新计划', onPress: () => void loadPlans() },
 		{
-			label: '编辑',
+			label: '编辑分类名称',
 			onPress: () => {
 				setDraftName(store.planNames[category]);
 				setDialog('edit');
@@ -155,50 +150,65 @@ export default function Plan() {
 	return (
 		<SafeAreaView
 			style={styles.screen}
-			edges={['top', 'left', 'right']}
+			edges={['left', 'right']}
 		>
 			<ScreenMenu
-				title={store.planNames[category]}
-				subtitle={subtitle}
-				left={left}
+				tabs={tabs}
 				right={right}
-				onTitlePress={
-					category === 'daily'
-						? () => store.setPlanDate(getCurrentDate())
+				dateAction={
+					dateLabel
+						? { label: dateLabel, onPress: () => setDialog('date') }
 						: undefined
-				}
-				hint={
-					category === 'daily'
-						? '点击顶部的计划名称，可以回到今天。'
-						: undefined
-				}
-				drawerHeader={
-					<View
-						style={planStyles.drawerProgress}
-						accessibilityRole="progressbar"
-						accessibilityLabel="年度计划完成率"
-						accessibilityValue={{ min: 0, max: 100, now: completion }}
-					>
-						<View style={planStyles.drawerProgressHeader}>
-							<Text style={planStyles.drawerProgressText}>年度计划完成率</Text>
-							<Text style={planStyles.drawerProgressText}>{completion}%</Text>
-						</View>
-						<View style={planStyles.drawerProgressTrack}>
-							<View
-								style={[
-									planStyles.drawerProgressFill,
-									{ width: `${completion}%` },
-								]}
-							/>
-						</View>
-					</View>
 				}
 			>
 				<ScrollView
 					key={category}
+					style={{ backgroundColor: '#f3f6fb' }}
 					contentContainerStyle={[styles.content, planStyles.scrollContent]}
 					keyboardShouldPersistTaps="handled"
 				>
+					{subtitle ? (
+						<Pressable
+							accessibilityRole="button"
+							onPress={() => setDialog('date')}
+							style={{
+								backgroundColor: 'white',
+								padding: 18,
+								borderRadius: 20,
+								gap: 12,
+							}}
+						>
+							<View
+								style={{ flexDirection: 'row', gap: 7, alignItems: 'center' }}
+							>
+								<Text
+									style={{ fontSize: 18, fontWeight: '700', color: '#172943' }}
+								>
+									{subtitle}
+								</Text>
+								<Icon
+									name="down"
+									size={16}
+									color="#51647d"
+								/>
+							</View>
+							{category === 'yearly' ? (
+								<View style={{ gap: 8 }}>
+									<Text style={planStyles.drawerProgressText}>
+										年度计划完成率 {completion}%
+									</Text>
+									<View style={planStyles.drawerProgressTrack}>
+										<View
+											style={[
+												planStyles.drawerProgressFill,
+												{ width: `${completion}%` },
+											]}
+										/>
+									</View>
+								</View>
+							) : null}
+						</Pressable>
+					) : null}
 					{category === 'daily' ? (
 						<PlanWeek
 							date={date}
@@ -206,19 +216,22 @@ export default function Plan() {
 						/>
 					) : null}
 					{loadingFeedback}
-					{loadingFeedback && !tasks.length ? null : visibleTasks.length ===
-							0 &&
-					  hasCompleted &&
-					  hideCompleted ? (
-						<View style={planStyles.list}>
-							<Text style={planStyles.hint}>已隐藏已完成的计划</Text>
-						</View>
-					) : isChecklist ? (
+					{loadingFeedback && !tasks.length ? null : isChecklist ? (
 						<PlanList
-							tasks={visibleTasks}
+							hidden={hideCompleted}
+							onExpand={() =>
+								setHiddenCompleted((current) => ({
+									...current,
+									[pageKey]: !hideCompleted,
+								}))
+							}
+							onSort={canSort ? () => setDialog('sort') : undefined}
+							tasks={tasks}
 							onToggle={(id) => store.toggleTaskCompletion(category, id)}
 							onEdit={setEditingTask}
 						/>
+					) : hideCompleted && hasCompleted && !visibleTasks.length ? (
+						<Text style={planStyles.hint}>已隐藏已完成的计划</Text>
 					) : (
 						<PlanGoals
 							tasks={visibleTasks}

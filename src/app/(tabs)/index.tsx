@@ -4,7 +4,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Calendar } from '@/components/date/calendar';
 import { DatePickerPopup } from '@/components/popup/date-input';
-import { ScreenMenu } from '@/components/screen-menu';
+import { SkyHeader } from '@/components/sky';
+import { useAccountStore } from '@/stores/account';
 import { usePlanStore } from '@/stores/plan';
 import { styles } from '@/styles';
 import type { CalendarDate } from '@/type/home';
@@ -12,6 +13,19 @@ import { getCurrentDate } from '@/utils/date';
 import { getDateKey } from '@/utils/plan-date';
 
 export default function HomeScreen() {
+	const nickname = useAccountStore((s) => s.session?.profile.nickname);
+	const today = getCurrentDate();
+	const hour = (new Date().getUTCHours() + 8) % 24;
+	const hello =
+		hour < 6
+			? '夜深了'
+			: hour < 11
+				? '早上好'
+				: hour < 14
+					? '中午好'
+					: hour < 18
+						? '下午好'
+						: '晚上好';
 	const date = usePlanStore((state) => state.selectedDate);
 	const setDate = usePlanStore((state) => state.setSelectedDate);
 	const setPlanDate = usePlanStore((state) => state.setPlanDate);
@@ -25,28 +39,32 @@ export default function HomeScreen() {
 	return (
 		<SafeAreaView
 			style={styles.screen}
-			edges={['top', 'left', 'right']}
+			edges={['left', 'right']}
 		>
-			<ScreenMenu
-				title={`${date.year}年${date.month}月${date.date}日`}
-				onTitlePress={() => changeDate(getCurrentDate())}
-				hint="点击顶部日期，可以回到今天。"
-				right={[{ label: '选择日期', onPress: () => setDatePickerOpen(true) }]}
+			<ScrollView
+				decelerationRate={0.9}
+				bounces={false}
+				overScrollMode="never"
+				contentContainerStyle={styles.content}
+				keyboardShouldPersistTaps="handled"
 			>
-				<ScrollView
-					decelerationRate={0.9}
-					bounces={false}
-					overScrollMode="never"
-					contentContainerStyle={styles.content}
-					keyboardShouldPersistTaps="handled"
-				>
-					{/* 当天日期与月份导航。 */}
-					<Calendar
-						date={date}
-						onChange={changeDate}
-					/>
-				</ScrollView>
-			</ScreenMenu>
+				<SkyHeader
+					title={nickname ? hello + '，' + nickname : hello}
+					subtitle={
+						today.month +
+						' 月 ' +
+						today.date +
+						' 日   星期' +
+						'一二三四五六日'[today.day]
+					}
+				/>
+				<Calendar
+					onPick={() => setDatePickerOpen(true)}
+					date={date}
+					onChange={changeDate}
+				/>
+			</ScrollView>
+
 			{datePickerOpen ? (
 				<DatePickerPopup
 					value={getDateKey(date)}

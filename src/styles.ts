@@ -4,7 +4,7 @@ import { StyleSheet } from 'react-native';
 export const styles = StyleSheet.create({
 	screen: {
 		flex: 1,
-		backgroundColor: '#f4f5f7',
+		backgroundColor: '#f3f6fb',
 	},
 	content: {
 		width: '100%',
@@ -16,7 +16,7 @@ export const styles = StyleSheet.create({
 	},
 	card: {
 		backgroundColor: '#fff',
-		borderRadius: 8,
+		borderRadius: 20,
 		padding: 16,
 	},
 });

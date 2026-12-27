@@ -1,3 +1,9 @@
+import {
+	parseProfileTags,
+	MAX_TAGS,
+	MAX_TAG_CHARS,
+} from '../../../server/src/profile-tags.mjs';
+import { useCover, saveCover } from '@/stores/cover';
 import { Popup } from '@/components/popup/popup';
 import { useState } from 'react';
 import * as ImagePicker from 'expo-image-picker';
@@ -5,6 +11,7 @@ import dayjs from 'dayjs';
 import { AvatarCrop } from './avatar-crop';
 import { DatePickerPopup } from '@/components/popup/date-input';
 import {
+	Image,
 	Platform,
 	Modal,
 	KeyboardAvoidingView,
@@ -33,6 +40,27 @@ export function AccountPopup({
 	onSave: (profile: Profile) => void;
 	onChangePassword: () => void;
 }) {
+	const savedCover = useCover();
+	const [cover, setCover] = useState<
+		ImagePicker.ImagePickerAsset | null | undefined
+	>();
+	const preview = cover === undefined ? savedCover : cover?.uri;
+	async function chooseCover() {
+		setChoosingImage(true);
+		setError(null);
+		try {
+			const result = await ImagePicker.launchImageLibraryAsync({
+				mediaTypes: ['images'],
+				quality: 0.8,
+				allowsEditing: false,
+			});
+			if (!result.canceled) setCover(result.assets[0]);
+		} catch {
+			setError('无法读取背景图，请重试。');
+		} finally {
+			setChoosingImage(false);
+		}
+	}
 	const [draft, setDraft] = useState(profile);
 	const [error, setError] = useState<string | null>(null);
 	const [choosingImage, setChoosingImage] = useState(false);
@@ -44,6 +72,7 @@ export function AccountPopup({
 	const [crop, setCrop] = useState<ImagePicker.ImagePickerAsset | null>(null);
 	const [field, setField] = useState<Field | null>(null);
 	const [text, setText] = useState('');
+	const tagInput = parseProfileTags(field === 'tags' ? text : '');
 	const busy = choosingImage || saving;
 	function applyAvatar(asset: ImagePicker.ImagePickerAsset) {
 		setAvatar(asset);
@@ -80,18 +109,22 @@ export function AccountPopup({
 		setSaving(true);
 		setError(null);
 		try {
-			const updated = await saveAccountProfile(
-				draft,
-				accessToken,
-				avatar
-					? {
-							uri: avatar.uri,
-							name: avatar.fileName ?? 'avatar',
-							type: avatar.mimeType ?? 'application/octet-stream',
-							file: avatar.file,
-						}
-					: undefined,
-			);
+			const onlyCover = cover !== undefined && draft === profile && !avatar;
+			const updated = onlyCover
+				? profile
+				: await saveAccountProfile(
+						draft,
+						accessToken,
+						avatar
+							? {
+									uri: avatar.uri,
+									name: avatar.fileName ?? 'avatar',
+									type: avatar.mimeType ?? 'application/octet-stream',
+									file: avatar.file,
+								}
+							: undefined,
+					);
+			if (cover !== undefined) await saveCover(profile.phone, cover);
 			onSave(updated);
 		} catch (cause) {
 			setError(
@@ -193,6 +226,61 @@ export function AccountPopup({
 								<Text style={styles.undo}>撤销头像更改</Text>
 							</Pressable>
 						) : null}
+						<View style={[styles.group, { paddingVertical: 14, gap: 9 }]}>
+							<View
+								style={{
+									flexDirection: 'row',
+									alignItems: 'center',
+									justifyContent: 'space-between',
+								}}
+							>
+								<Text style={styles.label}>页面背景图</Text>
+								{preview ? (
+									<Pressable
+										disabled={busy}
+										accessibilityRole="button"
+										hitSlop={8}
+										onPress={() => setCover(null)}
+									>
+										<Text style={{ color: '#51647d' }}>恢复默认</Text>
+									</Pressable>
+								) : null}
+							</View>
+							<Pressable
+								accessibilityRole="button"
+								accessibilityLabel="从相册更换背景图"
+								disabled={busy}
+								onPress={chooseCover}
+							>
+								<Image
+									source={
+										preview
+											? { uri: preview }
+											: require('@/assets/images/winter.jpg')
+									}
+									resizeMode="cover"
+									style={{ width: '100%', height: 128, borderRadius: 14 }}
+								/>
+								<View
+									style={{
+										position: 'absolute',
+										bottom: 10,
+										right: 10,
+										borderRadius: 16,
+										paddingVertical: 7,
+										paddingHorizontal: 13,
+										backgroundColor: 'rgba(18,39,70,.76)',
+									}}
+								>
+									<Text style={{ color: 'white', fontSize: 13 }}>
+										更换背景图
+									</Text>
+								</View>
+							</Pressable>
+							<Text style={{ color: '#63758c', fontSize: 12 }}>
+								用于本机的首页和「我的」，建议选择横图
+							</Text>
+						</View>
 						<View style={styles.group}>
 							{row('nickname')}
 							<View style={styles.row}>
@@ -249,10 +337,18 @@ export function AccountPopup({
 						title={'编辑' + labels[editing]}
 						disabled={
 							(editing === 'nickname' && !text.trim()) ||
-							Array.from(text.trim()).length > limits[editing]
+							(editing === 'tags'
+								? !!tagInput.error
+								: Array.from(text.trim()).length > limits[editing])
 						}
 						onClose={() => setField(null)}
-						onConfirm={() => update(editing, text)}
+						onConfirm={() => {
+							if (!tagInput.error)
+								update(
+									editing,
+									editing === 'tags' ? tagInput.tags.join(' ') : text,
+								);
+						}}
 					>
 						<TextInput
 							autoFocus
@@ -261,7 +357,7 @@ export function AccountPopup({
 							onChangeText={setText}
 							autoCapitalize="none"
 							keyboardType={editing === 'email' ? 'email-address' : 'default'}
-							multiline={editing === 'bio'}
+							multiline={editing === 'bio' || editing === 'tags'}
 							placeholder={
 								editing === 'tags'
 									? '用空格或逗号分隔，如 阅读 摄影'
@@ -270,9 +366,29 @@ export function AccountPopup({
 							placeholderTextColor="#a1a9b5"
 							style={[popupStyles.input, editing === 'bio' && styles.bio]}
 						/>
-						<Text style={popupStyles.hint}>
-							{Array.from(text.trim()).length} / {limits[editing]}
-						</Text>
+						{editing === 'tags' ? (
+							<View style={{ gap: 7 }}>
+								<Text style={popupStyles.hint}>
+									用空格或逗号分隔，重复标签自动合并
+								</Text>
+								<Text style={popupStyles.hint}>
+									标签 {tagInput.tags.length} / {MAX_TAGS} 个　共{' '}
+									{tagInput.length} / {MAX_TAG_CHARS} 字
+								</Text>
+								{tagInput.error ? (
+									<Text
+										accessibilityRole="alert"
+										style={popupStyles.error}
+									>
+										{tagInput.error}
+									</Text>
+								) : null}
+							</View>
+						) : (
+							<Text style={popupStyles.hint}>
+								{Array.from(text.trim()).length} / {limits[editing]}
+							</Text>
+						)}
 					</Popup>
 				) : null}
 				{field === 'gender' ? (
@@ -333,7 +449,7 @@ const labels = {
 	region: '地区',
 };
 type Field = keyof typeof labels;
-const limits = { nickname: 24, email: 254, bio: 160, tags: 80, region: 64 };
+const limits = { nickname: 24, email: 254, bio: 160, region: 64 };
 const styles = StyleSheet.create({
 	page: { flex: 1, backgroundColor: '#f5f6f8' },
 	container: { flex: 1, width: '100%', maxWidth: 480, alignSelf: 'center' },
@@ -406,6 +522,6 @@ const styles = StyleSheet.create({
 	placeholder: { color: '#a1a9b5' },
 	arrow: { fontSize: 23, color: '#bec5cf' },
 	footer: { padding: 16, gap: 10 },
-	check: { color: '#354c6e', fontSize: 18 },
+	check: { color: '#2866e8', fontSize: 18 },
 	bio: { minHeight: 100, textAlignVertical: 'top' },
 });

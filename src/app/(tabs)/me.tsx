@@ -1,3 +1,6 @@
+import { parseProfileTags } from '../../../server/src/profile-tags.mjs';
+import { Icon, SkyHeader } from '@/components/sky';
+import Constants from 'expo-constants';
 import { useState } from 'react';
 import { router } from 'expo-router';
 import {
@@ -41,15 +44,59 @@ function ProfileRow({
 			accessibilityRole="button"
 			onPress={onPress}
 		>
+			{!destructive ? (
+				<View
+					style={{
+						backgroundColor:
+							label === '程序语言'
+								? '#e2f5f2'
+								: label === '桌面小部件'
+									? '#fff1e4'
+									: '#eaf2ff',
+						borderRadius: 11,
+						padding: 7,
+						marginRight: 14,
+					}}
+				>
+					<Icon
+						name={
+							label === '程序语言'
+								? 'globe'
+								: label === '桌面小部件'
+									? 'widgets'
+									: 'pencil'
+						}
+						size={20}
+						color={
+							label === '程序语言'
+								? '#158c84'
+								: label === '桌面小部件'
+									? '#ca712b'
+									: '#2866e8'
+						}
+					/>
+				</View>
+			) : null}
 			<Text
 				style={[
 					profileStyles.rowText,
+					{ flex: 1 },
 					destructive && profileStyles.destructive,
 				]}
 			>
 				{label}
 			</Text>
-			{!destructive ? <Text style={profileStyles.chevron}>›</Text> : null}
+			{!destructive ? (
+				label === '程序语言' ? (
+					<Text style={{ fontSize: 13, color: '#63758c' }}>暂未开放</Text>
+				) : (
+					<Icon
+						name="right"
+						color="#91a3bd"
+						size={18}
+					/>
+				)
+			) : null}
 		</Pressable>
 	);
 }
@@ -66,9 +113,7 @@ export default function MeScreen() {
 	const [dialog, setDialog] = useState<
 		'account' | 'password' | 'logout' | keyof typeof notices | null
 	>(null);
-	const tags = Array.from(
-		new Set(profile.tags?.split(/[\s,，、#]+/).filter(Boolean)),
-	);
+	const { tags } = parseProfileTags(profile.tags);
 	const notice =
 		dialog && dialog in notices
 			? notices[dialog as keyof typeof notices]
@@ -101,59 +146,95 @@ export default function MeScreen() {
 	return (
 		<SafeAreaView
 			style={styles.screen}
-			edges={['top', 'left', 'right']}
+			edges={['left', 'right']}
 		>
 			<ScrollView
 				contentContainerStyle={styles.content}
 				keyboardShouldPersistTaps="handled"
 			>
+				<SkyHeader title="我的" />
 				<View style={profileStyles.header}>
 					<View style={profileStyles.identity}>
 						<ProfileAvatar
-							size={80}
+							size={68}
 							name={nickname}
 							uri={profile.avatarUri}
 						/>
-						<View style={{ flex: 1, gap: 7 }}>
-							<Text
-								accessibilityRole="header"
-								style={profileStyles.nickname}
+						<View style={{ flex: 1, gap: 10 }}>
+							<View
+								style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}
 							>
-								{nickname}
-							</Text>
-							{tags.length > 0 ? (
-								<View style={profileStyles.tags}>
-									{tags.map((tag, i) => (
+								<Text
+									accessibilityRole="header"
+									style={profileStyles.nickname}
+									numberOfLines={1}
+								>
+									{nickname}
+								</Text>
+								{profile.region ? (
+									<View
+										style={{
+											flexDirection: 'row',
+											alignItems: 'center',
+											gap: 4,
+											maxWidth: '52%',
+										}}
+									>
+										<Icon
+											name="pin"
+											size={15}
+											color="#63758c"
+										/>
 										<Text
-											key={tag}
-											style={[
-												profileStyles.meta,
-												{
-													backgroundColor: [
-														'#e4ebfa',
-														'#fae6ed',
-														'#e0f1ea',
-														'#fff0d6',
-													][i % 4],
-												},
-											]}
+											numberOfLines={1}
+											style={{ flexShrink: 1, fontSize: 13, color: '#63758c' }}
 										>
-											# {tag}
+											{profile.region}
 										</Text>
+									</View>
+								) : null}
+							</View>
+							{tags.length ? (
+								<View
+									style={profileStyles.tags}
+									accessibilityLabel={tags.join('、')}
+								>
+									{tags.map((tag) => (
+										<View
+											key={tag}
+											style={{ maxWidth: '100%', justifyContent: 'center' }}
+										>
+											<View style={profileStyles.dot} />
+											<Text style={profileStyles.meta}>{tag}</Text>
+										</View>
 									))}
 								</View>
-							) : null}
-							{profile.region ? (
-								<Text style={{ fontSize: 13, color: '#748095' }}>
-									地区：{profile.region}
-								</Text>
 							) : null}
 						</View>
 					</View>
 					{profile.bio ? (
-						<Text style={profileStyles.bio}>{profile.bio}</Text>
+						<View
+							style={{
+								borderTopWidth: StyleSheet.hairlineWidth,
+								borderTopColor: '#e2e9f2',
+								paddingTop: 15,
+							}}
+						>
+							<Text style={profileStyles.bio}>{profile.bio}</Text>
+						</View>
 					) : null}
 				</View>
+				<Text
+					style={{
+						fontSize: 17,
+						fontWeight: '700',
+						marginLeft: 7,
+						marginTop: 10,
+						color: '#172943',
+					}}
+				>
+					常用设置
+				</Text>
 				<View style={profileStyles.group}>
 					{signedIn ? (
 						<ProfileRow
@@ -186,6 +267,16 @@ export default function MeScreen() {
 						/>
 					</View>
 				) : null}
+				<Text
+					style={{
+						textAlign: 'center',
+						marginVertical: 21,
+						fontSize: 12,
+						color: '#72859d',
+					}}
+				>
+					趣计划 {Constants.expoConfig?.version}
+				</Text>
 			</ScrollView>
 			{languageNotice || dialog === 'logout' ? (
 				<Modal
@@ -297,40 +388,54 @@ export default function MeScreen() {
 
 const profileStyles = StyleSheet.create({
 	noticeActions: { flexDirection: 'row', justifyContent: 'center', gap: 8 },
-	header: { gap: 18, paddingHorizontal: 12, paddingVertical: 32 },
-	identity: { flexDirection: 'row', alignItems: 'center', gap: 18 },
-	tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-	bio: {
-		fontSize: 15,
-		lineHeight: 22,
-		color: '#46546a',
-		textAlign: 'left',
+	header: {
+		marginTop: -27,
+		backgroundColor: 'white',
+		borderRadius: 22,
+		gap: 18,
+		padding: 20,
 	},
-	meta: {
-		fontSize: 13,
-		color: '#63738c',
-		backgroundColor: '#e6ebf3',
-		borderRadius: 14,
-		paddingHorizontal: 12,
-		paddingVertical: 5,
+	identity: {
+		marginTop: -5,
+		flexDirection: 'row',
+		alignItems: 'center',
+		gap: 18,
+	},
+	// 每行首个标签的分隔点在容器左边界外，换行时自动隐藏。
+	tags: {
+		flexDirection: 'row',
+		flexWrap: 'wrap',
+		columnGap: 20,
+		rowGap: 6,
 		overflow: 'hidden',
 	},
+	dot: {
+		position: 'absolute',
+		left: -12,
+		width: 4,
+		height: 4,
+		borderRadius: 2,
+		backgroundColor: '#8da6c7',
+	},
+	bio: { fontSize: 15, lineHeight: 22, color: '#46546a', textAlign: 'left' },
+	meta: { fontSize: 14, lineHeight: 20, color: '#51647d', flexShrink: 1 },
 	nickname: {
-		fontSize: 23,
+		flex: 1,
+		fontSize: 22,
 		fontWeight: '700',
-		color: '#283343',
+		color: '#172943',
 		textAlign: 'left',
 	},
-	group: { backgroundColor: '#ffffff', borderRadius: 12, overflow: 'hidden' },
+	group: { backgroundColor: '#ffffff', borderRadius: 20, overflow: 'hidden' },
 	row: {
-		minHeight: 54,
+		minHeight: 62,
 		paddingHorizontal: 16,
 		flexDirection: 'row',
 		alignItems: 'center',
 		justifyContent: 'space-between',
 	},
-	rowText: { color: '#283343', fontSize: 15, fontWeight: '500' },
-	destructive: { color: '#b23e46' },
+	rowText: { color: '#172943', fontSize: 15, fontWeight: '500' },
+	destructive: { color: '#c8504c', textAlign: 'center' },
 	chevron: { fontSize: 22, color: '#687282' },
 	divider: {
 		marginHorizontal: 16,

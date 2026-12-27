@@ -1,3 +1,4 @@
+import { Icon } from '@/components/sky';
 import { Pressable, Text, View } from 'react-native';
 import type { PlanButtonsProps } from '@/type/plan';
 import { styles } from './styles';
@@ -11,7 +12,12 @@ export function PlanButtons({ onAdd }: PlanButtonsProps) {
 				accessibilityRole="button"
 				accessibilityLabel="添加计划"
 			>
-				<Text style={styles.addIcon}>＋</Text>
+				<Icon
+					name="add"
+					size={20}
+					color="white"
+				/>
+				<Text style={styles.addIcon}>添加计划</Text>
 			</Pressable>
 		</View>
 	);

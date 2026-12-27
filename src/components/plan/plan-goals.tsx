@@ -1,3 +1,4 @@
+import { Icon } from '@/components/sky';
 import { useState } from 'react';
 import dayjs from 'dayjs';
 import { Pressable, Text, View } from 'react-native';
@@ -103,8 +104,29 @@ export function PlanGoals({
 				</View>
 			) : null}
 			{tasks.length === 0 ? (
-				<View style={styles.list}>
-					<Text style={styles.hint}>暂无计划，点击右下角＋添加</Text>
+				<View
+					style={[
+						styles.list,
+						{ alignItems: 'center', paddingVertical: 36, gap: 10 },
+					]}
+				>
+					<View
+						style={{
+							backgroundColor: '#eaf2ff',
+							padding: 14,
+							borderRadius: 18,
+						}}
+					>
+						<Icon
+							name="flag"
+							size={26}
+							color="#2866e8"
+						/>
+					</View>
+					<Text style={styles.goalTitle}>
+						{timeline ? '这一年想完成什么？' : '想实现什么长期目标？'}
+					</Text>
+					<Text style={styles.goalNotes}>点下方「添加计划」写下来</Text>
 				</View>
 			) : null}
 			{tasks.map((task, index) => (
@@ -162,16 +184,21 @@ export function PlanGoals({
 								accessibilityRole="button"
 								accessibilityLabel="编辑年度计划日期"
 							>
-								<Text style={styles.statusDate}>
-									{task.startedOn
-										? dayjs(task.startedOn).format('YYYY.MM.DD')
-										: '—'}
-								</Text>
-								<Text style={styles.dateSeparator}>至</Text>
-								<Text style={styles.statusDate}>
-									{task.completed && task.completedOn
-										? dayjs(task.completedOn).format('YYYY.MM.DD')
-										: '—'}
+								<Icon
+									name="calendar"
+									size={16}
+									color="#63758c"
+								/>
+								<Text style={[styles.statusDate, { fontSize: 13 }]}>
+									{[
+										task.startedOn &&
+											'开始于 ' + dayjs(task.startedOn).format('YYYY.MM.DD'),
+										task.completed &&
+											task.completedOn &&
+											'完成于 ' + dayjs(task.completedOn).format('YYYY.MM.DD'),
+									]
+										.filter(Boolean)
+										.join('  ·  ') || '设置日期'}
 								</Text>
 							</Pressable>
 						) : null}
