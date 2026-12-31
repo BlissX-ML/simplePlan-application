@@ -249,7 +249,7 @@ export function createApp({ accounts, avatars, login, plans }) {
 			const email = typeof rawEmail === 'string' ? rawEmail.trim() : null;
 			if (
 				!nickname ||
-				Array.from(nickname).length > 24 ||
+				Array.from(nickname).length > 10 ||
 				typeof phone !== 'string' ||
 				!/^1\d{10}$/.test(phone) ||
 				email === null ||

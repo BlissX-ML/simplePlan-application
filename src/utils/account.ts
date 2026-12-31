@@ -6,9 +6,17 @@ export type Profile = {
 	bio?: string;
 	gender?: string;
 	birthday?: string;
-	region?: string;
 	tags?: string;
 };
+
+const provinces =
+	'安徽 北京 重庆 福建 甘肃 广东 广西 贵州 海南 河北 黑龙江 河南 湖北 湖南 江苏 江西 吉林 辽宁 内蒙古 宁夏 青海 山东 上海 山西 陕西 四川 天津 西藏 新疆 云南 浙江 香港 澳门 台湾'.split(
+		' ',
+	);
+
+export function profileProvince(region?: string) {
+	return provinces.find((name) => region?.trim().startsWith(name)) ?? '';
+}
 
 type AvatarUpload = {
 	uri: string;
@@ -47,7 +55,7 @@ export function normalizeProfile(profile: Profile): Profile {
 	const nickname = profile.nickname.trim();
 	const phone = profile.phone.trim();
 	const email = profile.email.trim();
-	if (Array.from(nickname).length > 24) throw new Error('名字最多 24 个字符。');
+	if (Array.from(nickname).length > 10) throw new Error('名字最多 10 个字符。');
 	if (!nickname) throw new Error('请输入昵称。');
 	if (!/^1\d{10}$/.test(phone))
 		throw new Error('手机号须为 1 开头的 11 位中国大陆号码。');
@@ -68,7 +76,7 @@ export async function saveAccountProfile(
 	if (!accessToken) throw new Error('保存账户前请先完成手机号登录。');
 
 	const fields: Record<string, string> = { nickname, phone, email };
-	for (const key of ['bio', 'gender', 'birthday', 'region', 'tags'] as const) {
+	for (const key of ['bio', 'gender', 'birthday', 'tags'] as const) {
 		const value = profile[key];
 		if (value !== undefined) fields[key] = value.trim();
 	}
@@ -140,8 +148,6 @@ export function parseProfile(saved: unknown): Profile {
 		nickname: saved.nickname,
 		bio: 'bio' in saved && typeof saved.bio === 'string' ? saved.bio : '',
 		tags: 'tags' in saved && typeof saved.tags === 'string' ? saved.tags : '',
-		region:
-			'region' in saved && typeof saved.region === 'string' ? saved.region : '',
 		gender:
 			'gender' in saved && typeof saved.gender === 'string' ? saved.gender : '',
 		birthday:

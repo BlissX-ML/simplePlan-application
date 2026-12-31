@@ -1,6 +1,6 @@
+import { useEffect, useState } from 'react';
 import { useCover } from '@/stores/cover';
 import { Image, View, Text, StyleSheet } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 const icons = {
 	add: require('@/assets/icons/sky/add.png'),
 	calendar: require('@/assets/icons/sky/calendar.png'),
@@ -42,20 +42,21 @@ export function Icon({
 }
 export function SkyHeader({
 	title,
-	subtitle,
+	home,
+	nickname,
 }: {
-	title: string;
-	subtitle?: string;
+	title?: string;
+	home?: boolean;
+	nickname?: string;
 }) {
 	const cover = useCover();
-	const { top } = useSafeAreaInsets();
 	return (
 		<View
 			style={{
 				marginHorizontal: -16,
 				marginTop: -16,
 				backgroundColor: '#dcefff',
-				height: top + 132,
+				minHeight: home ? 162 : title ? 136 : 116,
 				overflow: 'hidden',
 			}}
 		>
@@ -65,41 +66,124 @@ export function SkyHeader({
 				style={[StyleSheet.absoluteFill, { width: '100%', height: '100%' }]}
 				resizeMode="cover"
 			/>
-			{cover ? (
+			{home ? <HomeGreeting nickname={nickname} /> : null}
+			{cover && title ? (
 				<View
 					pointerEvents="none"
 					style={[
 						StyleSheet.absoluteFill,
-						{ backgroundColor: 'rgba(255,255,255,0.54)' },
+						{ backgroundColor: 'rgba(248,251,255,0.68)' },
 					]}
 				/>
 			) : null}
-			<View
-				style={{
-					flex: 1,
-					paddingTop: top,
-					paddingHorizontal: 23,
-					paddingBottom: 14,
-					justifyContent: 'center',
-				}}
-			>
-				<Text
-					numberOfLines={1}
+			{title ? (
+				<View
 					style={{
-						maxWidth: '65%',
-						fontSize: 25,
-						fontWeight: '700',
-						color: '#172943',
+						flexGrow: 1,
+						paddingTop: 20,
+						paddingHorizontal: 23,
+						paddingBottom: 32,
+						justifyContent: 'center',
 					}}
 				>
-					{title}
-				</Text>
-				{subtitle ? (
-					<Text style={{ marginTop: 7, fontSize: 14, color: '#334f70' }}>
-						{subtitle}
+					<Text
+						accessibilityRole="header"
+						style={{
+							fontSize: 24,
+							fontWeight: '500',
+							letterSpacing: 0.4,
+							color: '#142940',
+						}}
+					>
+						{title}
 					</Text>
-				) : null}
-			</View>
+				</View>
+			) : null}
 		</View>
 	);
 }
+
+function currentHour() {
+	return (new Date().getUTCHours() + 8) % 24;
+}
+
+function HomeGreeting({ nickname }: { nickname?: string }) {
+	const [hour, setHour] = useState(currentHour);
+	useEffect(() => {
+		const timer = setInterval(() => setHour(currentHour()), 60000);
+		return () => clearInterval(timer);
+	}, []);
+	const night = hour < 6 || hour >= 18;
+	const hello =
+		hour < 6
+			? '夜深了'
+			: hour < 11
+				? '早上好'
+				: hour < 14
+					? '中午好'
+					: hour < 18
+						? '下午好'
+						: '晚上好';
+	return (
+		<View style={[hero.body, night ? hero.dusk : hero.day]}>
+			<View style={hero.salutation}>
+				<View
+					accessible={false}
+					style={[hero.sun, night && hero.moon]}
+				>
+					{night ? <View style={hero.shadow} /> : null}
+				</View>
+				<Text style={[hero.hello, !night && hero.dayText]}>{hello}</Text>
+			</View>
+			{nickname ? (
+				<Text
+					accessibilityRole="header"
+					style={[hero.name, !night && hero.dayText]}
+				>
+					{nickname}
+				</Text>
+			) : null}
+		</View>
+	);
+}
+const hero = StyleSheet.create({
+	body: {
+		flexGrow: 1,
+		justifyContent: 'center',
+		paddingTop: 26,
+		paddingBottom: 40,
+		paddingHorizontal: 26,
+		gap: 10,
+	},
+	dusk: {
+		backgroundColor: 'rgba(13,28,63,0.34)',
+		backgroundImage:
+			'linear-gradient(100deg, rgba(13,27,65,0.98) 0%, rgba(24,49,99,0.76) 46%, rgba(26,50,95,0.5) 77%, rgba(22,40,78,0.05) 100%)',
+	},
+	day: {
+		backgroundColor: 'rgba(248,251,255,0.25)',
+		backgroundImage:
+			'linear-gradient(100deg, rgba(248,252,255,0.98) 0%, rgba(240,248,255,0.82) 50%, rgba(236,246,255,0.64) 80%, rgba(236,246,255,0.04) 100%)',
+	},
+	salutation: { flexDirection: 'row', alignItems: 'center', gap: 9 },
+	hello: { fontSize: 15, letterSpacing: 2, color: '#e0ebff' },
+	name: {
+		fontSize: 23,
+		fontWeight: '500',
+		color: '#ffffff',
+		letterSpacing: 0.6,
+		maxWidth: '86%',
+	},
+	dayText: { color: '#132f50' },
+	sun: { height: 16, width: 16, borderRadius: 8, backgroundColor: '#f6ab44' },
+	moon: { backgroundColor: '#ffe3a6', overflow: 'hidden' },
+	shadow: {
+		position: 'absolute',
+		top: -3,
+		left: 5,
+		width: 15,
+		height: 15,
+		borderRadius: 8,
+		backgroundColor: '#152c57',
+	},
+});

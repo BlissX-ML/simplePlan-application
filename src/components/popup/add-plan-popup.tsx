@@ -105,7 +105,6 @@ export function AddPlanPopup({
 	return (
 		<Popup
 			title="添加计划"
-			autoHeight
 			onClose={() => {
 				if (!saving.current) onClose();
 			}}

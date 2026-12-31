@@ -31,7 +31,8 @@ export const styles = StyleSheet.create({
 	},
 	title: {
 		flex: 1,
-		fontSize: 21,
+		textAlign: 'center',
+		fontSize: 18,
 		fontWeight: '600',
 		color: '#222b38',
 	},
@@ -68,7 +69,9 @@ export const styles = StyleSheet.create({
 		color: '#7a8492',
 	},
 	textButton: {
-		minHeight: 40,
+		width: 44,
+		alignItems: 'center',
+		minHeight: 44,
 		paddingHorizontal: 8,
 		justifyContent: 'center',
 	},

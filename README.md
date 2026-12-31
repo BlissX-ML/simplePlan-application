@@ -1,5 +1,11 @@
 # 趣计划
 
+## 一次生成服务器部署包和 APK
+
+在项目根目录用 Git Bash 运行 `bash package-plan.sh --apk`。脚本先生成同一批次的 H5 和 API 压缩包，再提交 EAS 构建，等待并下载 APK。所有产物都在 `dist/`。此命令不会提交 Git 或部署服务器。
+
+单独运行 `bash package-plan.sh` 只生成部署包。即使 APK 构建失败，已生成的部署包仍可使用。
+
 ## 生成 Android APK
 
 在项目根目录运行 `npm run apk`。命令使用 EAS 云端的 `preview` 配置，等待构建结束后自动下载到 `dist/趣计划-<构建 ID>.apk`。下载失败时可使用终端提供的链接，不必重新构建。

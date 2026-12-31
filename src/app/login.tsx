@@ -40,7 +40,7 @@ export default function LoginScreen() {
 	return (
 		<SafeAreaView
 			style={common.screen}
-			edges={['left', 'right', 'bottom']}
+			edges={['top', 'left', 'right', 'bottom']}
 		>
 			<ScrollView
 				keyboardShouldPersistTaps="handled"

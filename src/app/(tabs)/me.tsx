@@ -1,3 +1,4 @@
+import { useCurrentProvince } from '@/components/account/use-current-province';
 import { parseProfileTags } from '../../../server/src/profile-tags.mjs';
 import { Icon, SkyHeader } from '@/components/sky';
 import Constants from 'expo-constants';
@@ -118,6 +119,7 @@ export default function MeScreen() {
 		dialog && dialog in notices
 			? notices[dialog as keyof typeof notices]
 			: null;
+	const province = useCurrentProvince(session?.accessToken);
 	const nickname = signedIn ? profile.nickname : '未登录';
 
 	function close() {
@@ -146,13 +148,13 @@ export default function MeScreen() {
 	return (
 		<SafeAreaView
 			style={styles.screen}
-			edges={['left', 'right']}
+			edges={['top', 'left', 'right']}
 		>
 			<ScrollView
 				contentContainerStyle={styles.content}
 				keyboardShouldPersistTaps="handled"
 			>
-				<SkyHeader title="我的" />
+				<SkyHeader />
 				<View style={profileStyles.header}>
 					<View style={profileStyles.identity}>
 						<ProfileAvatar
@@ -162,16 +164,20 @@ export default function MeScreen() {
 						/>
 						<View style={{ flex: 1, gap: 10 }}>
 							<View
-								style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}
+								style={{
+									flexDirection: 'row',
+									flexWrap: 'wrap',
+									alignItems: 'center',
+									gap: 8,
+								}}
 							>
 								<Text
 									accessibilityRole="header"
 									style={profileStyles.nickname}
-									numberOfLines={1}
 								>
 									{nickname}
 								</Text>
-								{profile.region ? (
+								{province ? (
 									<View
 										style={{
 											flexDirection: 'row',
@@ -189,7 +195,7 @@ export default function MeScreen() {
 											numberOfLines={1}
 											style={{ flexShrink: 1, fontSize: 13, color: '#63758c' }}
 										>
-											{profile.region}
+											{province}
 										</Text>
 									</View>
 								) : null}
@@ -202,7 +208,12 @@ export default function MeScreen() {
 									{tags.map((tag) => (
 										<View
 											key={tag}
-											style={{ maxWidth: '100%', justifyContent: 'center' }}
+											style={{
+												maxWidth: '100%',
+												flexDirection: 'row',
+												alignItems: 'center',
+												gap: 5,
+											}}
 										>
 											<View style={profileStyles.dot} />
 											<Text style={profileStyles.meta}>{tag}</Text>
@@ -401,28 +412,20 @@ const profileStyles = StyleSheet.create({
 		alignItems: 'center',
 		gap: 18,
 	},
-	// 每行首个标签的分隔点在容器左边界外，换行时自动隐藏。
 	tags: {
 		flexDirection: 'row',
 		flexWrap: 'wrap',
-		columnGap: 20,
+		columnGap: 14,
 		rowGap: 6,
 		overflow: 'hidden',
 	},
-	dot: {
-		position: 'absolute',
-		left: -12,
-		width: 4,
-		height: 4,
-		borderRadius: 2,
-		backgroundColor: '#8da6c7',
-	},
+	dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#7195c5' },
 	bio: { fontSize: 15, lineHeight: 22, color: '#46546a', textAlign: 'left' },
 	meta: { fontSize: 14, lineHeight: 20, color: '#51647d', flexShrink: 1 },
 	nickname: {
-		flex: 1,
-		fontSize: 22,
-		fontWeight: '700',
+		maxWidth: '100%',
+		fontSize: 20,
+		fontWeight: '500',
 		color: '#172943',
 		textAlign: 'left',
 	},
@@ -443,7 +446,12 @@ const profileStyles = StyleSheet.create({
 		backgroundColor: '#e5eaf1',
 	},
 	pressed: { backgroundColor: '#f0f3f8' },
-	message: { color: '#4f5f73', fontSize: 14, lineHeight: 22 },
+	message: {
+		textAlign: 'center',
+		color: '#4f5f73',
+		fontSize: 14,
+		lineHeight: 22,
+	},
 	noticeOverlay: {
 		flex: 1,
 		alignItems: 'center',

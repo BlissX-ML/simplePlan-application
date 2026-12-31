@@ -33,7 +33,7 @@ export function ScreenMenu({
 			<View
 				style={{
 					backgroundColor: '#e3f0ff',
-					paddingTop: top + 10,
+					paddingTop: 10,
 					paddingHorizontal: 16,
 				}}
 			>

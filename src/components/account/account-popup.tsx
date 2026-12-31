@@ -4,7 +4,7 @@ import {
 	MAX_TAG_CHARS,
 } from '../../../server/src/profile-tags.mjs';
 import { useCover, saveCover } from '@/stores/cover';
-import { Popup } from '@/components/popup/popup';
+import { InsidePopup, Popup } from '@/components/popup/popup';
 import { useState } from 'react';
 import * as ImagePicker from 'expo-image-picker';
 import dayjs from 'dayjs';
@@ -296,7 +296,6 @@ export function AccountPopup({
 						<View style={styles.group}>
 							{row('gender')}
 							{row('birthday')}
-							{row('region')}
 						</View>
 						<Pressable
 							style={styles.group}
@@ -331,102 +330,110 @@ export function AccountPopup({
 						</Pressable>
 					</View>
 				</KeyboardAvoidingView>
-				{editing ? (
-					<Popup
-						autoHeight
-						title={'编辑' + labels[editing]}
-						disabled={
-							(editing === 'nickname' && !text.trim()) ||
-							(editing === 'tags'
-								? !!tagInput.error
-								: Array.from(text.trim()).length > limits[editing])
-						}
-						onClose={() => setField(null)}
-						onConfirm={() => {
-							if (!tagInput.error)
-								update(
-									editing,
-									editing === 'tags' ? tagInput.tags.join(' ') : text,
-								);
-						}}
-					>
-						<TextInput
-							autoFocus
-							value={text}
-							accessibilityLabel={labels[editing]}
-							onChangeText={setText}
-							autoCapitalize="none"
-							keyboardType={editing === 'email' ? 'email-address' : 'default'}
-							multiline={editing === 'bio' || editing === 'tags'}
-							placeholder={
-								editing === 'tags'
-									? '用空格或逗号分隔，如 阅读 摄影'
-									: '请输入' + labels[editing]
+				<InsidePopup.Provider value>
+					{editing ? (
+						<Popup
+							autoHeight
+							title={'编辑' + labels[editing]}
+							disabled={
+								(editing === 'nickname' && !text.trim()) ||
+								(editing === 'tags'
+									? !!tagInput.error
+									: Array.from(text.trim()).length > limits[editing])
 							}
-							placeholderTextColor="#a1a9b5"
-							style={[popupStyles.input, editing === 'bio' && styles.bio]}
-						/>
-						{editing === 'tags' ? (
-							<View style={{ gap: 7 }}>
-								<Text style={popupStyles.hint}>
-									用空格或逗号分隔，重复标签自动合并
-								</Text>
-								<Text style={popupStyles.hint}>
-									标签 {tagInput.tags.length} / {MAX_TAGS} 个　共{' '}
-									{tagInput.length} / {MAX_TAG_CHARS} 字
-								</Text>
-								{tagInput.error ? (
-									<Text
-										accessibilityRole="alert"
-										style={popupStyles.error}
-									>
-										{tagInput.error}
+							onClose={() => setField(null)}
+							onConfirm={() => {
+								if (!tagInput.error)
+									update(
+										editing,
+										editing === 'tags' ? tagInput.tags.join(' ') : text,
+									);
+							}}
+						>
+							<TextInput
+								autoFocus
+								value={text}
+								accessibilityLabel={labels[editing]}
+								onChangeText={(value) =>
+									setText(
+										editing === 'nickname'
+											? Array.from(value).slice(0, limits.nickname).join('')
+											: value,
+									)
+								}
+								autoCapitalize="none"
+								keyboardType={editing === 'email' ? 'email-address' : 'default'}
+								multiline={editing === 'bio' || editing === 'tags'}
+								placeholder={
+									editing === 'tags'
+										? '用空格或逗号分隔，如 阅读 摄影'
+										: '请输入' + labels[editing]
+								}
+								placeholderTextColor="#a1a9b5"
+								style={[popupStyles.input, editing === 'bio' && styles.bio]}
+							/>
+							{editing === 'tags' ? (
+								<View style={{ gap: 7 }}>
+									<Text style={popupStyles.hint}>
+										用空格或逗号分隔，重复标签自动合并
 									</Text>
-								) : null}
-							</View>
-						) : (
-							<Text style={popupStyles.hint}>
-								{Array.from(text.trim()).length} / {limits[editing]}
-							</Text>
-						)}
-					</Popup>
-				) : null}
-				{field === 'gender' ? (
-					<Popup
-						autoHeight
-						title="性别"
-						onClose={() => setField(null)}
-						onConfirm={() => update('gender', text)}
-					>
-						{['男', '女', '保密', ''].map((item) => (
-							<Pressable
-								accessibilityRole="radio"
-								accessibilityState={{ checked: text === item }}
-								key={item}
-								onPress={() => setText(item)}
-								style={styles.row}
-							>
-								<Text style={styles.value}>{item || '未填写'}</Text>
-								<Text style={styles.check}>{text === item ? '✓' : ''}</Text>
-							</Pressable>
-						))}
-					</Popup>
-				) : null}
-				{field === 'birthday' ? (
-					<DatePickerPopup
-						title="生日"
-						value={draft.birthday || dayjs().format('YYYY-MM-DD')}
-						onClose={() => setField(null)}
-						onConfirm={(date) => {
-							if (date > dayjs().format('YYYY-MM-DD')) {
-								setField(null);
-								setError('生日不能晚于今天。');
-								return;
-							}
-							update('birthday', date);
-						}}
-					/>
-				) : null}
+									<Text style={popupStyles.hint}>
+										标签 {tagInput.tags.length} / {MAX_TAGS} 个　共{' '}
+										{tagInput.length} / {MAX_TAG_CHARS} 字
+									</Text>
+									{tagInput.error ? (
+										<Text
+											accessibilityRole="alert"
+											style={popupStyles.error}
+										>
+											{tagInput.error}
+										</Text>
+									) : null}
+								</View>
+							) : (
+								<Text style={popupStyles.hint}>
+									{Array.from(text.trim()).length} / {limits[editing]}
+								</Text>
+							)}
+						</Popup>
+					) : null}
+					{field === 'gender' ? (
+						<Popup
+							autoHeight
+							title="性别"
+							onClose={() => setField(null)}
+							onConfirm={() => update('gender', text)}
+						>
+							{['男', '女', '保密', ''].map((item) => (
+								<Pressable
+									accessibilityRole="radio"
+									accessibilityState={{ checked: text === item }}
+									key={item}
+									onPress={() => setText(item)}
+									style={styles.row}
+								>
+									<Text style={styles.value}>{item || '未填写'}</Text>
+									<Text style={styles.check}>{text === item ? '✓' : ''}</Text>
+								</Pressable>
+							))}
+						</Popup>
+					) : null}
+					{field === 'birthday' ? (
+						<DatePickerPopup
+							title="生日"
+							value={draft.birthday || dayjs().format('YYYY-MM-DD')}
+							onClose={() => setField(null)}
+							onConfirm={(date) => {
+								if (date > dayjs().format('YYYY-MM-DD')) {
+									setField(null);
+									setError('生日不能晚于今天。');
+									return;
+								}
+								update('birthday', date);
+							}}
+						/>
+					) : null}
+				</InsidePopup.Provider>
 				{crop ? (
 					<AvatarCrop
 						asset={crop}
@@ -446,10 +453,9 @@ const labels = {
 	tags: '标签',
 	gender: '性别',
 	birthday: '生日',
-	region: '地区',
 };
 type Field = keyof typeof labels;
-const limits = { nickname: 24, email: 254, bio: 160, region: 64 };
+const limits = { nickname: 10, email: 254, bio: 160 };
 const styles = StyleSheet.create({
 	page: { flex: 1, backgroundColor: '#f5f6f8' },
 	container: { flex: 1, width: '100%', maxWidth: 480, alignSelf: 'center' },

@@ -26,6 +26,17 @@
     "plugins": [
       "expo-router",
       [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "用于在「我的」页面自动显示当前省份，不保存位置。",
+          "locationAlwaysAndWhenInUsePermission": false,
+          "locationAlwaysPermission": false,
+          "locationFullAccuracyPermission": false,
+          "motionUsagePermission": false,
+          "isIosReducedAccuracyByDefault": true
+        }
+      ],
+      [
         "expo-image-picker",
         {
           "photosPermission": "允许 趣计划 从相册选择头像和背景图",

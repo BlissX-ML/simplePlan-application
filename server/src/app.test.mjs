@@ -126,6 +126,10 @@ test('profile PATCH handles symbols, dates and multipart fields, then GET return
 			headers: { ...headers, 'Content-Type': 'application/json' },
 			body: JSON.stringify(data),
 		});
+	assert.equal(
+		(await patch({ ...fields, nickname: fields.nickname + '呀' })).status,
+		400,
+	);
 	for (const tags of ['甲 乙 丙 丁 戊 己', '字'.repeat(31)]) {
 		assert.equal((await patch({ ...fields, tags })).status, 400);
 	}

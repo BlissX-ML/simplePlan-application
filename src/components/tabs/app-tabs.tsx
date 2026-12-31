@@ -1,3 +1,4 @@
+import { PlatformPressable } from 'expo-router/react-navigation';
 import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon } from '@/components/sky';
@@ -12,6 +13,13 @@ export default function AppTabs() {
 		<Tabs
 			screenOptions={{
 				headerShown: false,
+				tabBarButton: (props) => (
+					<PlatformPressable
+						{...props}
+						android_ripple={{ color: 'transparent' }}
+						pressOpacity={1}
+					/>
+				),
 				tabBarHideOnKeyboard: true,
 				tabBarLabelPosition: 'below-icon',
 				tabBarActiveTintColor: '#2866e8',

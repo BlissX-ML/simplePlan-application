@@ -201,7 +201,12 @@ const styles = StyleSheet.create({
 		gap: 12,
 		backgroundColor: '#ffffff',
 	},
-	title: { fontSize: 18, fontWeight: '700', color: '#172943' },
+	title: {
+		textAlign: 'center',
+		fontSize: 18,
+		fontWeight: '600',
+		color: '#172943',
+	},
 	fields: { gap: 12, paddingVertical: 4 },
 	body: { flexGrow: 0, flexShrink: 1 },
 	field: { gap: 4 },

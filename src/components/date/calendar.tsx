@@ -18,7 +18,9 @@ export function Calendar({
 	date,
 	onChange,
 	onPick,
-}: CalendarProps & { onPick: () => void }) {
+}: CalendarProps & {
+	onPick: () => void;
+}) {
 	const daily = usePlanStore((s) => s.tasksCategoryDetail.daily);
 	const pending = getTasksInPeriod(daily, date, 'day').filter(
 		(t) => !t.completed,

@@ -14,18 +14,6 @@ import { getDateKey } from '@/utils/plan-date';
 
 export default function HomeScreen() {
 	const nickname = useAccountStore((s) => s.session?.profile.nickname);
-	const today = getCurrentDate();
-	const hour = (new Date().getUTCHours() + 8) % 24;
-	const hello =
-		hour < 6
-			? '夜深了'
-			: hour < 11
-				? '早上好'
-				: hour < 14
-					? '中午好'
-					: hour < 18
-						? '下午好'
-						: '晚上好';
 	const date = usePlanStore((state) => state.selectedDate);
 	const setDate = usePlanStore((state) => state.setSelectedDate);
 	const setPlanDate = usePlanStore((state) => state.setPlanDate);
@@ -39,7 +27,7 @@ export default function HomeScreen() {
 	return (
 		<SafeAreaView
 			style={styles.screen}
-			edges={['left', 'right']}
+			edges={['top', 'left', 'right']}
 		>
 			<ScrollView
 				decelerationRate={0.9}
@@ -49,14 +37,8 @@ export default function HomeScreen() {
 				keyboardShouldPersistTaps="handled"
 			>
 				<SkyHeader
-					title={nickname ? hello + '，' + nickname : hello}
-					subtitle={
-						today.month +
-						' 月 ' +
-						today.date +
-						' 日   星期' +
-						'一二三四五六日'[today.day]
-					}
+					home
+					nickname={nickname}
 				/>
 				<Calendar
 					onPick={() => setDatePickerOpen(true)}

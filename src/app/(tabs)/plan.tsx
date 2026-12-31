@@ -150,7 +150,7 @@ export default function Plan() {
 	return (
 		<SafeAreaView
 			style={styles.screen}
-			edges={['left', 'right']}
+			edges={['top', 'left', 'right']}
 		>
 			<ScreenMenu
 				tabs={tabs}
