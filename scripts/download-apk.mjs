@@ -1,5 +1,7 @@
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import { createWriteStream } from 'node:fs';
-import { mkdir, rename, rm } from 'node:fs/promises';
+import { open, mkdir, rename, rm } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import process, { stdin, pid } from 'node:process';
 import { pipeline } from 'node:stream/promises';
@@ -28,15 +30,48 @@ async function download() {
 	console.log('构建完成，正在下载 APK…');
 	try {
 		await mkdir('dist', { recursive: true });
-		const response = await fetch(url);
-		if (
-			!response.ok ||
-			!response.body ||
-			response.headers.get('content-type')?.includes('text/html')
-		) {
-			throw new Error('下载返回异常，HTTP ' + response.status);
+		if (process.env.HTTPS_PROXY || process.env.https_proxy) {
+			// Node 22 fetch does not consistently honor proxy environment variables.
+			await promisify(execFile)(
+				process.platform === 'win32' ? 'curl.exe' : 'curl',
+				[
+					'--fail',
+					'--silent',
+					'--show-error',
+					'--location',
+					'--proto',
+					'=https',
+					'--retry',
+					'3',
+					'--connect-timeout',
+					'20',
+					'--output',
+					temp,
+					'--url',
+					url,
+				],
+				{ windowsHide: true },
+			);
+		} else {
+			const response = await fetch(url);
+			if (
+				!response.ok ||
+				!response.body ||
+				response.headers.get('content-type')?.includes('text/html')
+			) {
+				throw new Error('下载返回异常，HTTP ' + response.status);
+			}
+			await pipeline(response.body, createWriteStream(temp));
 		}
-		await pipeline(response.body, createWriteStream(temp));
+		const handle = await open(temp, 'r');
+		try {
+			const header = Buffer.alloc(4);
+			await handle.read(header, 0, 4, 0);
+			if (header.toString('hex') !== '504b0304')
+				throw new Error('下载内容不是 APK 文件。');
+		} finally {
+			await handle.close();
+		}
 		await rename(temp, file);
 		console.log('APK 已保存到 ' + file);
 	} catch (error) {

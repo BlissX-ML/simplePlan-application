@@ -29,5 +29,12 @@ done
 mv -f "$work/plan-h5-preview.tar.gz" "$work/rixu-api.tar.gz" dist/
 printf '\nUpload these two files:\n  dist/plan-h5-preview.tar.gz\n  dist/rixu-api.tar.gz\n'
 if [[ ${1:-} == --apk ]]; then
+  # Git Bash does not inherit the Windows system proxy.
+  if [[ ${OSTYPE:-} == msys* && -z ${HTTPS_PROXY:-} && -z ${https_proxy:-} ]]; then
+    proxy=$(powershell.exe -NoProfile -Command '$p = Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings"; if ($p.ProxyEnable -eq 1) { $p.ProxyServer }' | tr -d '\r' || true)
+    if [[ $proxy =~ ^127\.0\.0\.1:[0-9]+$ ]]; then
+      export HTTPS_PROXY="http://$proxy" HTTP_PROXY="http://$proxy"
+    fi
+  fi
   npm run apk
 fi
