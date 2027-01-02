@@ -5,6 +5,15 @@ import type { CalendarDate } from '@/type/home';
 export type PlanCategory =
 	'daily' | 'weekly' | 'monthly' | 'quarterly' | 'yearly' | 'life' | 'custom';
 export type PlanInput = {
+	progress?: {
+		target: number;
+		unit: string;
+		current: number;
+		paused?: boolean;
+		startedOn?: string;
+		revision?: number;
+		updatedOn?: string;
+	};
 	category: PlanCategory;
 	customCategoryName: string;
 	title: string;
@@ -55,6 +64,7 @@ export type PlanStore = {
 	addPlan: (input: PlanInput, savedId?: number) => string | null;
 	deletePlan: (task: Task) => void;
 	mergeSavedPlans: (tasks: Task[], preferences?: PlanPreferences) => void;
+	achievement?: { title: string; amount: string };
 	loadingPlans: boolean;
 	plansError: string | null;
 	updateChecklistPlan: (
@@ -62,6 +72,7 @@ export type PlanStore = {
 		id: number,
 		title: string,
 		date?: string,
+		progress?: Task['progress'],
 	) => string | null;
 	updateGoalTag: (taskId: number, tagIndex: number, tag: PlanTag) => void;
 	updateGoalDetails: (
@@ -69,7 +80,13 @@ export type PlanStore = {
 		taskId: number,
 		details: Pick<
 			Task,
-			'title' | 'notes' | 'targetYear' | 'status' | 'startedOn' | 'completedOn'
+			| 'progress'
+			| 'title'
+			| 'notes'
+			| 'targetYear'
+			| 'status'
+			| 'startedOn'
+			| 'completedOn'
 		>,
 	) => string | null;
 	toggleTaskCompletion: (category: PlanCategory, taskId: number) => void;

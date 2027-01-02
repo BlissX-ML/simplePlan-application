@@ -566,3 +566,66 @@ test('a rejected change is distinguishable from a temporary server failure', asy
 		api.requestApi = original;
 	}
 });
+
+test('checklist edits can enable, pause and restore tracking without bypassing proof', () => {
+	const store = usePlanStore.getState();
+	store.addPlan(input(), 101);
+	const task = () => usePlanStore.getState().tasksCategoryDetail.daily[0];
+	const edit = (paused) =>
+		store.updateChecklistPlan('daily', 101, '阅读', '2030-11-20', {
+			target: 30,
+			current: 0,
+			unit: '页',
+			paused,
+		});
+	const before = usePlanStore.getState();
+	assert.equal(edit(false), null);
+	const { planChanges } = load('src/utils/plans-api.ts');
+	assert.equal(
+		planChanges(usePlanStore.getState(), before)[0].payload.progress.target,
+		30,
+	);
+	store.toggleTaskCompletion('daily', 101);
+	assert.equal(task().completed, false);
+	assert.equal(edit(true), null);
+	store.toggleTaskCompletion('daily', 101);
+	assert.equal(task().completed, true);
+	assert.equal(edit(false), null);
+	assert.equal(task().completed, false);
+});
+
+test('2027 holiday calendar marks exactly the supplied days, including cross-month workdays', () => {
+	const { getHoliday } = load('src/constants/holidays.ts');
+	const expected = new Map();
+	for (const [name, month, start, end] of [
+		['元旦', 1, 1, 3],
+		['春节', 2, 5, 13],
+		['清明节', 4, 3, 5],
+		['劳动节', 5, 1, 5],
+		['端午节', 6, 9, 9],
+		['中秋节', 9, 15, 15],
+		['国庆节', 10, 1, 7],
+	]) {
+		for (let d = start; d <= end; d++)
+			expected.set(month * 100 + d, { mark: '休', label: name + '放假' });
+	}
+	for (const [code, name] of [
+		[131, '春节'],
+		[214, '春节'],
+		[508, '劳动节'],
+		[926, '国庆节'],
+		[1009, '国庆节'],
+	])
+		expected.set(code, { mark: '班', label: name + '补班' });
+	for (let i = 1; i <= 365; i++) {
+		const d = new Date(2027, 0, i);
+		const key = getDateKey(getCurrentDate(d));
+		assert.deepEqual(
+			getHoliday(key),
+			expected.get((d.getMonth() + 1) * 100 + d.getDate()),
+			key,
+		);
+	}
+	assert.equal(getHoliday('2028-01-01'), undefined);
+	assert.equal(getHoliday('2026-10-01'), undefined);
+});

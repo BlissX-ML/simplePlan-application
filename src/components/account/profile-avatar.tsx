@@ -1,3 +1,4 @@
+import { colors } from '@/constants/colors';
 import { useEffect, useState } from 'react';
 import { useAccountStore } from '@/stores/account';
 import { requestApi } from '@/utils/api';
@@ -66,11 +67,11 @@ export function ProfileAvatar({
 
 const styles = StyleSheet.create({
 	avatar: {
-		backgroundColor: '#e3eaf4',
+		backgroundColor: colors.selection,
 		alignItems: 'center',
 		justifyContent: 'center',
 		overflow: 'hidden',
 	},
 	image: { width: '100%', height: '100%' },
-	initial: { color: '#354c6e', fontWeight: '700' },
+	initial: { color: colors.accent, fontWeight: '700' },
 });

@@ -1,3 +1,4 @@
+import { colors } from '@/constants/colors';
 import { StyleSheet } from 'react-native';
 
 const goalGap = 30;
@@ -8,13 +9,13 @@ export const styles = StyleSheet.create({
 	},
 	menu: {
 		borderWidth: 1,
-		borderColor: '#dfe5ee',
+		borderColor: colors.line,
 		borderRadius: 12,
 		backgroundColor: '#fff',
 	},
 	menuItem: {
 		borderBottomWidth: StyleSheet.hairlineWidth,
-		borderBottomColor: '#dfe5ee',
+		borderBottomColor: colors.line,
 	},
 	goalList: { gap: goalGap },
 	goalRow: { flexDirection: 'row', gap: 10 },
@@ -25,8 +26,8 @@ export const styles = StyleSheet.create({
 		borderRadius: 16,
 		overflow: 'hidden',
 		textAlign: 'center',
-		backgroundColor: '#e3eaf4',
-		color: '#2866e8',
+		backgroundColor: colors.selection,
+		color: colors.accent,
 		fontWeight: '700',
 	},
 	timelineLine: {
@@ -45,11 +46,11 @@ export const styles = StyleSheet.create({
 		gap: 14,
 	},
 	goalTitleButton: { flex: 1 },
-	goalTitle: { fontSize: 16, fontWeight: '700', color: '#172943' },
+	goalTitle: { fontSize: 16, fontWeight: '700', color: colors.ink },
 	goalHeader: { flexDirection: 'row', alignItems: 'center', gap: 12 },
 	milestoneHeader: { marginBottom: 10 },
 	goalState: { alignItems: 'center', gap: 4 },
-	goalNotes: { color: '#4f5f73', fontSize: 14, lineHeight: 21 },
+	goalNotes: { color: colors.secondary, fontSize: 14, lineHeight: 21 },
 	goalYear: { flexShrink: 1, color: '#506787', fontSize: 13 },
 	statusChip: {
 		minWidth: 80,
@@ -76,7 +77,7 @@ export const styles = StyleSheet.create({
 		gap: 5,
 	},
 	dateSeparator: { paddingHorizontal: 6, fontSize: 11, color: '#7a8797' },
-	pendingChip: { backgroundColor: '#edf0f4' },
+	pendingChip: { backgroundColor: colors.line },
 	progressChip: { backgroundColor: '#f8eccf' },
 	completedChip: { backgroundColor: '#dceee4' },
 	chipText: { fontSize: 13, color: '#30465f', fontWeight: '600' },
@@ -111,15 +112,25 @@ export const styles = StyleSheet.create({
 	},
 	tagDetails: { gap: 14, paddingVertical: 16 },
 	tagDetailRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
-	tagDetailLabel: { width: 62, fontSize: 14, lineHeight: 21, color: '#4f5f73' },
-	tagDetailValue: { flex: 1, fontSize: 14, lineHeight: 21, color: '#4f5f73' },
+	tagDetailLabel: {
+		width: 62,
+		fontSize: 14,
+		lineHeight: 21,
+		color: colors.secondary,
+	},
+	tagDetailValue: {
+		flex: 1,
+		fontSize: 14,
+		lineHeight: 21,
+		color: colors.secondary,
+	},
 	floatingActions: {
 		alignItems: 'flex-end',
 		paddingHorizontal: 18,
 		paddingVertical: 12,
 	},
 	addButton: {
-		backgroundColor: '#2866e8',
+		backgroundColor: colors.accent,
 		flexDirection: 'row',
 		alignItems: 'center',
 		gap: 5,
@@ -127,8 +138,8 @@ export const styles = StyleSheet.create({
 		minHeight: 47,
 		paddingHorizontal: 16,
 		elevation: 3,
-		shadowColor: '#225cd6',
-		shadowOpacity: 0.18,
+		shadowColor: '#161615',
+		shadowOpacity: 0.08,
 		shadowRadius: 8,
 		shadowOffset: { width: 0, height: 4 },
 	},
@@ -139,13 +150,13 @@ export const styles = StyleSheet.create({
 		justifyContent: 'center',
 		borderRadius: 22,
 		borderWidth: 1,
-		borderColor: '#dce3ee',
+		borderColor: colors.line,
 		backgroundColor: '#ffffff',
 		elevation: 2,
 	},
 	backTodayText: {
 		fontSize: 13,
-		color: '#2866e8',
+		color: colors.accent,
 	},
 	list: {
 		backgroundColor: '#ffffff',
@@ -157,7 +168,7 @@ export const styles = StyleSheet.create({
 	listDescription: {
 		fontSize: 13,
 		lineHeight: 18,
-		color: '#63758c',
+		color: colors.muted,
 	},
 	section: {
 		width: '100%',
@@ -199,9 +210,9 @@ export const styles = StyleSheet.create({
 		alignItems: 'center',
 		gap: 3,
 	},
-	taskContent: { flex: 1, paddingVertical: 12, paddingRight: 8 },
-	taskTitle: { fontSize: 16, lineHeight: 22, color: '#172943' },
-	taskDetails: { flex: 1, gap: 4 },
+	taskContent: { paddingVertical: 12, paddingRight: 8 },
+	taskTitle: { fontSize: 16, lineHeight: 22, color: colors.ink },
+	taskDetails: { gap: 4 },
 	taskStatusButton: {
 		width: 44,
 		minHeight: 44,
@@ -214,21 +225,21 @@ export const styles = StyleSheet.create({
 		paddingVertical: 24,
 		marginBottom: 6,
 		borderRadius: 8,
-		backgroundColor: '#f3f6fa',
+		backgroundColor: colors.field,
 	},
 	drawerProgressHeader: {
 		flexDirection: 'row',
 		justifyContent: 'space-between',
 		gap: 8,
 	},
-	drawerProgressText: { color: '#2866e8', fontSize: 14, fontWeight: '600' },
+	drawerProgressText: { color: colors.accent, fontSize: 14, fontWeight: '600' },
 	drawerProgressTrack: {
 		height: 6,
 		borderRadius: 3,
 		backgroundColor: '#dce4ef',
 		overflow: 'hidden',
 	},
-	drawerProgressFill: { height: '100%', backgroundColor: '#2866e8' },
+	drawerProgressFill: { height: '100%', backgroundColor: colors.accent },
 	completedText: {
 		color: '#8a929e',
 		textDecorationLine: 'line-through',
@@ -242,6 +253,6 @@ export const styles = StyleSheet.create({
 	},
 	hint: {
 		fontSize: 12,
-		color: '#7a8492',
+		color: colors.muted,
 	},
 });

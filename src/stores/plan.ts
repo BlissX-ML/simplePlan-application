@@ -93,7 +93,7 @@ export const usePlanStore = create<PlanStore>((set, get) => {
 			tasksCategoryDetail: {
 				...state.tasksCategoryDetail,
 				[category]: state.tasksCategoryDetail[category].map((task) =>
-					task.id === taskId
+					task.id === taskId && (!task.progress || task.progress.paused)
 						? {
 								...task,
 								status,
@@ -114,11 +114,28 @@ export const usePlanStore = create<PlanStore>((set, get) => {
 		}));
 	}
 
+	function trackingState(task: Task, progress = task.progress): Partial<Task> {
+		if (!progress) return {};
+		if (progress.paused) return { progress };
+		const completed = progress.current === progress.target;
+		return {
+			progress,
+			completed,
+			status: completed
+				? 'completed'
+				: progress.current
+					? 'inProgress'
+					: 'pending',
+			startedOn: progress.startedOn,
+			completedOn: completed ? progress.updatedOn : undefined,
+		};
+	}
 	function updateChecklistPlan(
 		category: 'daily' | 'monthly',
 		id: number,
 		title: string,
 		date?: string,
+		progress?: Task['progress'],
 	) {
 		const state = get();
 		const tasks = state.tasksCategoryDetail[category];
@@ -128,6 +145,7 @@ export const usePlanStore = create<PlanStore>((set, get) => {
 			category === 'monthly' && date ? dayjs(date, 'YYYY-MM-DD', true) : null;
 		const updated = {
 			...task,
+			...trackingState(task, progress),
 			title: title.trim(),
 			...(category === 'daily' && {
 				startDate: date ?? null,
@@ -179,7 +197,13 @@ export const usePlanStore = create<PlanStore>((set, get) => {
 		taskId: number,
 		details: Pick<
 			Task,
-			'title' | 'notes' | 'targetYear' | 'status' | 'startedOn' | 'completedOn'
+			| 'progress'
+			| 'title'
+			| 'notes'
+			| 'targetYear'
+			| 'status'
+			| 'startedOn'
+			| 'completedOn'
 		>,
 	) {
 		const tasks = get().tasksCategoryDetail[category];
@@ -191,6 +215,7 @@ export const usePlanStore = create<PlanStore>((set, get) => {
 		const updated = {
 			...task,
 			...details,
+			...trackingState(task, details.progress),
 			title: details.title.trim(),
 			notes: details.notes?.trim(),
 			...(category === 'yearly' &&
@@ -230,6 +255,8 @@ export const usePlanStore = create<PlanStore>((set, get) => {
 	function toggleTaskCompletion(category: PlanCategory, taskId: number) {
 		const state = get();
 		const tasks = state.tasksCategoryDetail[category];
+		const progress = tasks.find((t) => t.id === taskId)?.progress;
+		if (progress && !progress.paused) return;
 		set({
 			tasksCategoryDetail: {
 				...state.tasksCategoryDetail,

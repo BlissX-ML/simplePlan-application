@@ -1,3 +1,4 @@
+import { TrackingFields, useTracking } from './tracking';
 import { DeletePlan } from './delete-plan';
 import { useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
@@ -30,6 +31,7 @@ export function EditGoalPopup({
 	onClose: () => void;
 }) {
 	const save = usePlanStore((state) => state.updateGoalDetails);
+	const draft = useTracking(task.progress);
 	const [title, setTitle] = useState(task.title);
 	const [notes, setNotes] = useState(task.notes ?? '');
 	const [status, setStatus] = useState<PlanStatus>(
@@ -53,10 +55,16 @@ export function EditGoalPopup({
 			confirmText="保存"
 			disabled={!title.trim()}
 			onConfirm={() => {
+				if (draft.error) return setError(draft.error);
 				const result = save(yearly ? 'yearly' : 'life', task.id, {
 					title,
+					progress: draft.progress,
 					notes,
-					...(yearly ? { status, ...datesDraft } : { targetYear }),
+					...(yearly
+						? draft.enabled
+							? {}
+							: { status, ...datesDraft }
+						: { targetYear }),
 				});
 				if (result) setError(result);
 				else onClose();
@@ -84,46 +92,50 @@ export function EditGoalPopup({
 				/>
 			</View>
 			{yearly ? (
-				<>
-					<View style={styles.field}>
-						<Text style={styles.label}>当前状态</Text>
-						<Dropdown
-							data={statuses}
-							labelField="label"
-							valueField="value"
-							value={status}
-							onChange={(item) => setStatus(item.value)}
-							style={styles.dropdown}
-							containerStyle={styles.dropdownList}
-							selectedTextStyle={styles.dropdownText}
-							itemTextStyle={styles.dropdownText}
-							accessibilityLabel="当前状态"
-						/>
-					</View>
-					{dates.map((field) => (
-						<View
-							key={field.key}
-							style={styles.field}
-						>
-							<Text style={styles.label}>{field.label}</Text>
-							<Pressable
-								style={styles.dateInput}
-								accessibilityRole="button"
-								accessibilityLabel={field.label}
-								onPress={() => setDateField(field)}
-							>
-								<Text
-									style={[
-										styles.dateText,
-										!datesDraft[field.key] && styles.placeholder,
-									]}
-								>
-									{datesDraft[field.key] ?? '选择日期'}
-								</Text>
-							</Pressable>
+				draft.enabled ? (
+					<Text style={styles.label}>状态随进度自动更新</Text>
+				) : (
+					<>
+						<View style={styles.field}>
+							<Text style={styles.label}>当前状态</Text>
+							<Dropdown
+								data={statuses}
+								labelField="label"
+								valueField="value"
+								value={status}
+								onChange={(item) => setStatus(item.value)}
+								style={styles.dropdown}
+								containerStyle={styles.dropdownList}
+								selectedTextStyle={styles.dropdownText}
+								itemTextStyle={styles.dropdownText}
+								accessibilityLabel="当前状态"
+							/>
 						</View>
-					))}
-				</>
+						{dates.map((field) => (
+							<View
+								key={field.key}
+								style={styles.field}
+							>
+								<Text style={styles.label}>{field.label}</Text>
+								<Pressable
+									style={styles.dateInput}
+									accessibilityRole="button"
+									accessibilityLabel={field.label}
+									onPress={() => setDateField(field)}
+								>
+									<Text
+										style={[
+											styles.dateText,
+											!datesDraft[field.key] && styles.placeholder,
+										]}
+									>
+										{datesDraft[field.key] ?? '选择日期'}
+									</Text>
+								</Pressable>
+							</View>
+						))}
+					</>
+				)
 			) : (
 				<View style={styles.field}>
 					<Text style={styles.label}>预计达成年份</Text>
@@ -157,6 +169,7 @@ export function EditGoalPopup({
 					}}
 				/>
 			) : null}
+			<TrackingFields draft={draft} />
 			{error ? (
 				<Text
 					accessibilityRole="alert"

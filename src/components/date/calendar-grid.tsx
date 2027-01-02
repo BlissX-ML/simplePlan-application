@@ -1,3 +1,6 @@
+import { getHoliday } from '@/constants/holidays';
+import { HolidayMark } from '@/components/date/holiday-mark';
+import { colors } from '@/constants/colors';
 import type { Task } from '@/type/plan';
 import { getDateKey, isTaskActiveOnDate } from '@/utils/plan-date';
 import { Pressable, Text, View } from 'react-native';
@@ -37,8 +40,8 @@ export function CalendarGrid({
 					style={styles.row}
 				>
 					{row.map((day, columnIndex) => {
-						const key =
-							day && tasks ? getDateKey({ ...date, date: day }) : null;
+						const key = day ? getDateKey({ ...date, date: day }) : null;
+						const holiday = key ? getHoliday(key) : undefined;
 						const selected = date.date === day;
 						return (
 							<View
@@ -55,7 +58,7 @@ export function CalendarGrid({
 											)
 										}
 										accessibilityRole="button"
-										accessibilityLabel={`${date.year}年${date.month}月${day}日`}
+										accessibilityLabel={`${date.year}年${date.month}月${day}日${holiday ? '，' + holiday.label : ''}`}
 										accessibilityState={{ selected }}
 										style={[
 											styles.dayButton,
@@ -74,6 +77,7 @@ export function CalendarGrid({
 										>
 											{day}
 										</Text>
+										{holiday && <HolidayMark holiday={holiday} />}
 										{!selected &&
 										key &&
 										tasks?.some((t) => isTaskActiveOnDate(t, key)) ? (
@@ -84,7 +88,7 @@ export function CalendarGrid({
 													width: 4,
 													height: 4,
 													borderRadius: 2,
-													backgroundColor: '#2866e8',
+													backgroundColor: colors.accent,
 												}}
 											/>
 										) : null}

@@ -178,6 +178,45 @@ export function createApp({ accounts, avatars, login, plans }) {
 			res.sendStatus(204);
 		},
 	);
+	app.post(
+		'/v1/plans/:id/progress',
+		authenticate,
+		upload.single('proof'),
+		async (req, res) => {
+			const id = Number(req.params.id);
+			if (
+				!Number.isSafeInteger(id) ||
+				id < 1 ||
+				!req.file ||
+				!getAvatarType(req.file.buffer) ||
+				!req.body?.current ||
+				!req.body.revision
+			)
+				return res.sendStatus(400);
+			const state = await plans.recordProgress(
+				res.locals.account.id,
+				id,
+				Number(req.body.current),
+				Number(req.body.revision),
+				req.file.buffer,
+			);
+			if (!state) return res.sendStatus(409);
+			res.json(state);
+		},
+	);
+	app.get('/v1/plans/:id/proof', authenticate, async (req, res) => {
+		const id = Number(req.params.id);
+		if (!Number.isSafeInteger(id) || id < 1) return res.sendStatus(400);
+		const proof = await plans.proof(res.locals.account.id, id);
+		if (!proof) return res.sendStatus(404);
+		res.set('Cache-Control', 'private, no-store').json({
+			uri:
+				'data:' +
+				getAvatarType(proof).mime +
+				';base64,' +
+				proof.toString('base64'),
+		});
+	});
 	app.patch(
 		'/v1/plans/:id',
 		authenticate,
@@ -209,7 +248,7 @@ export function createApp({ accounts, avatars, login, plans }) {
 	});
 
 	app.post(
-		'/v1/plans',
+		['/v1/plans', '/v1/plans/tracked'],
 		authenticate,
 		express.json({ limit: '16kb' }),
 		async (req, res) => {
@@ -337,6 +376,8 @@ export function createApp({ accounts, avatars, login, plans }) {
 
 	app.use((error, req, res, _next) => {
 		if (req.path.startsWith('/v1/plans')) {
+			if (error instanceof multer.MulterError)
+				return res.sendStatus(error.code === 'LIMIT_FILE_SIZE' ? 413 : 400);
 			const needsMigration = [
 				'ER_NO_SUCH_TABLE',
 				'ER_BAD_FIELD_ERROR',

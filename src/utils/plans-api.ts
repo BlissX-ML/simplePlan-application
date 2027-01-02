@@ -18,9 +18,17 @@ function readTask(value: unknown): Task {
 	return plan as Task;
 }
 
-async function requestPlans(accessToken: string, body?: string) {
+async function requestPlans(
+	accessToken: string,
+	body?: string,
+	tracked = false,
+) {
 	const response = await requestApi(
-		body === undefined ? '/v1/plans?sync=1' : '/v1/plans',
+		body === undefined
+			? '/v1/plans?sync=1'
+			: tracked
+				? '/v1/plans/tracked'
+				: '/v1/plans',
 		{
 			method: body === undefined ? 'GET' : 'POST',
 			headers: {
@@ -33,6 +41,8 @@ async function requestPlans(accessToken: string, body?: string) {
 	);
 	const data = await response.json().catch(() => null);
 	if (response.status === 401) throw new Error('登录已失效，请重新登录。');
+	if (tracked && response.status === 404)
+		throw new Error('服务器尚未启用进度条，请升级服务后重试。');
 	if (response.status === 404) throw new Error('后端尚未启用计划接口。');
 	if (!response.ok)
 		throw new Error(
@@ -59,7 +69,11 @@ export async function saveNewPlan(
 	requestId: string,
 ) {
 	return readTask(
-		await requestPlans(accessToken, JSON.stringify({ ...input, requestId })),
+		await requestPlans(
+			accessToken,
+			JSON.stringify({ ...input, requestId }),
+			!!input.progress,
+		),
 	);
 }
 
@@ -80,6 +94,9 @@ export function planChanges(state: PlanStore, previous: PlanStore) {
 		for (const old of before) {
 			const task = current.get(old.id);
 			if (task === old) continue;
+			// The dedicated upload already persisted this change.
+			if (task?.progress && task.progress.revision !== old.progress?.revision)
+				continue;
 			changes.push({ path: String(old.id), payload: task });
 			edited = true;
 		}

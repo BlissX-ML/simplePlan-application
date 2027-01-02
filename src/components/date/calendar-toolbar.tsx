@@ -1,3 +1,4 @@
+import { colors } from '@/constants/colors';
 import { Icon } from '@/components/sky';
 import { Pressable, Text, View } from 'react-native';
 
@@ -56,13 +57,13 @@ export function CalendarToolbar({
 					onPress={onToday}
 					hitSlop={5}
 					style={{
-						backgroundColor: '#eaf2ff',
-						borderRadius: 16,
 						paddingVertical: 6,
 						paddingHorizontal: 11,
 					}}
 				>
-					<Text style={{ color: '#2866e8', fontWeight: '600', fontSize: 13 }}>
+					<Text
+						style={{ color: colors.accent, fontWeight: '700', fontSize: 14 }}
+					>
 						今天
 					</Text>
 				</Pressable>

@@ -1,3 +1,4 @@
+import { colors } from '@/constants/colors';
 import { useCurrentProvince } from '@/components/account/use-current-province';
 import { parseProfileTags } from '../../../server/src/profile-tags.mjs';
 import { Icon, SkyHeader } from '@/components/sky';
@@ -46,37 +47,17 @@ function ProfileRow({
 			onPress={onPress}
 		>
 			{!destructive ? (
-				<View
-					style={{
-						backgroundColor:
-							label === '程序语言'
-								? '#e2f5f2'
-								: label === '桌面小部件'
-									? '#fff1e4'
-									: '#eaf2ff',
-						borderRadius: 11,
-						padding: 7,
-						marginRight: 14,
-					}}
-				>
-					<Icon
-						name={
-							label === '程序语言'
-								? 'globe'
-								: label === '桌面小部件'
-									? 'widgets'
-									: 'pencil'
-						}
-						size={20}
-						color={
-							label === '程序语言'
-								? '#158c84'
-								: label === '桌面小部件'
-									? '#ca712b'
-									: '#2866e8'
-						}
-					/>
-				</View>
+				<Icon
+					name={
+						label === '程序语言'
+							? 'globe'
+							: label === '桌面小部件'
+								? 'widgets'
+								: 'pencil'
+					}
+					size={19}
+					color={colors.secondary}
+				/>
 			) : null}
 			<Text
 				style={[
@@ -89,7 +70,7 @@ function ProfileRow({
 			</Text>
 			{!destructive ? (
 				label === '程序语言' ? (
-					<Text style={{ fontSize: 13, color: '#63758c' }}>暂未开放</Text>
+					<Text style={{ fontSize: 13, color: colors.muted }}>暂未开放</Text>
 				) : (
 					<Icon
 						name="right"
@@ -189,11 +170,15 @@ export default function MeScreen() {
 										<Icon
 											name="pin"
 											size={15}
-											color="#63758c"
+											color={colors.muted}
 										/>
 										<Text
 											numberOfLines={1}
-											style={{ flexShrink: 1, fontSize: 13, color: '#63758c' }}
+											style={{
+												flexShrink: 1,
+												fontSize: 13,
+												color: colors.muted,
+											}}
 										>
 											{province}
 										</Text>
@@ -227,7 +212,7 @@ export default function MeScreen() {
 						<View
 							style={{
 								borderTopWidth: StyleSheet.hairlineWidth,
-								borderTopColor: '#e2e9f2',
+								borderTopColor: colors.line,
 								paddingTop: 15,
 							}}
 						>
@@ -241,7 +226,7 @@ export default function MeScreen() {
 						fontWeight: '700',
 						marginLeft: 7,
 						marginTop: 10,
-						color: '#172943',
+						color: colors.ink,
 					}}
 				>
 					常用设置
@@ -283,7 +268,7 @@ export default function MeScreen() {
 						textAlign: 'center',
 						marginVertical: 21,
 						fontSize: 12,
-						color: '#72859d',
+						color: colors.muted,
 					}}
 				>
 					趣计划 {Constants.expoConfig?.version}
@@ -419,36 +404,47 @@ const profileStyles = StyleSheet.create({
 		rowGap: 6,
 		overflow: 'hidden',
 	},
-	dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#7195c5' },
-	bio: { fontSize: 15, lineHeight: 22, color: '#46546a', textAlign: 'left' },
-	meta: { fontSize: 14, lineHeight: 20, color: '#51647d', flexShrink: 1 },
+	dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.accent },
+	bio: {
+		fontSize: 15,
+		lineHeight: 22,
+		color: colors.secondary,
+		textAlign: 'left',
+	},
+	meta: {
+		fontSize: 14,
+		lineHeight: 20,
+		color: colors.secondary,
+		flexShrink: 1,
+	},
 	nickname: {
 		maxWidth: '100%',
 		fontSize: 20,
 		fontWeight: '500',
-		color: '#172943',
+		color: colors.ink,
 		textAlign: 'left',
 	},
 	group: { backgroundColor: '#ffffff', borderRadius: 20, overflow: 'hidden' },
 	row: {
 		minHeight: 62,
+		gap: 12,
 		paddingHorizontal: 16,
 		flexDirection: 'row',
 		alignItems: 'center',
 		justifyContent: 'space-between',
 	},
-	rowText: { color: '#172943', fontSize: 15, fontWeight: '500' },
+	rowText: { color: colors.ink, fontSize: 15, fontWeight: '500' },
 	destructive: { color: '#c8504c', textAlign: 'center' },
 	chevron: { fontSize: 22, color: '#687282' },
 	divider: {
 		marginHorizontal: 16,
 		height: StyleSheet.hairlineWidth,
-		backgroundColor: '#e5eaf1',
+		backgroundColor: colors.line,
 	},
-	pressed: { backgroundColor: '#f0f3f8' },
+	pressed: { backgroundColor: colors.field },
 	message: {
 		textAlign: 'center',
-		color: '#4f5f73',
+		color: colors.secondary,
 		fontSize: 14,
 		lineHeight: 22,
 	},

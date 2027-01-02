@@ -1,3 +1,4 @@
+import { colors } from '@/constants/colors';
 import { Icon } from '@/components/sky';
 import { createContext, useContext, useEffect } from 'react';
 import { useIsFocused } from 'expo-router';
@@ -102,14 +103,14 @@ export function Popup({
 										<View style={{ transform: [{ rotate: '180deg' }] }}>
 											<Icon
 												name="right"
-												color="#51647d"
+												color={colors.secondary}
 												size={18}
 											/>
 										</View>
 									) : (
 										<Icon
 											name="close"
-											color="#51647d"
+											color={colors.secondary}
 											size={18}
 										/>
 									)}

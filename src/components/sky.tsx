@@ -1,3 +1,4 @@
+import { colors } from '@/constants/colors';
 import { useEffect, useState } from 'react';
 import { useCover } from '@/stores/cover';
 import { Image, View, Text, StyleSheet } from 'react-native';
@@ -26,7 +27,7 @@ const icons = {
 export function Icon({
 	name,
 	size = 22,
-	color = '#172943',
+	color = colors.ink,
 }: {
 	name: keyof typeof icons;
 	size?: number;
@@ -55,7 +56,7 @@ export function SkyHeader({
 			style={{
 				marginHorizontal: -16,
 				marginTop: -16,
-				backgroundColor: '#dcefff',
+				backgroundColor: colors.paper,
 				minHeight: home ? 162 : title ? 136 : 116,
 				overflow: 'hidden',
 			}}
@@ -72,7 +73,7 @@ export function SkyHeader({
 					pointerEvents="none"
 					style={[
 						StyleSheet.absoluteFill,
-						{ backgroundColor: 'rgba(248,251,255,0.68)' },
+						{ backgroundColor: 'rgba(250,250,250,0.68)' },
 					]}
 				/>
 			) : null}
@@ -92,7 +93,7 @@ export function SkyHeader({
 							fontSize: 24,
 							fontWeight: '500',
 							letterSpacing: 0.4,
-							color: '#142940',
+							color: colors.ink,
 						}}
 					>
 						{title}
@@ -161,9 +162,9 @@ const hero = StyleSheet.create({
 			'linear-gradient(100deg, rgba(13,27,65,0.98) 0%, rgba(24,49,99,0.76) 46%, rgba(26,50,95,0.5) 77%, rgba(22,40,78,0.05) 100%)',
 	},
 	day: {
-		backgroundColor: 'rgba(248,251,255,0.25)',
+		backgroundColor: 'rgba(250,250,250,0.25)',
 		backgroundImage:
-			'linear-gradient(100deg, rgba(248,252,255,0.98) 0%, rgba(240,248,255,0.82) 50%, rgba(236,246,255,0.64) 80%, rgba(236,246,255,0.04) 100%)',
+			'linear-gradient(100deg, rgba(252,252,252,0.98) 0%, rgba(248,248,248,0.82) 50%, rgba(246,246,246,0.64) 80%, rgba(246,246,246,0.04) 100%)',
 	},
 	salutation: { flexDirection: 'row', alignItems: 'center', gap: 9 },
 	hello: { fontSize: 15, letterSpacing: 2, color: '#e0ebff' },
@@ -174,7 +175,7 @@ const hero = StyleSheet.create({
 		letterSpacing: 0.6,
 		maxWidth: '86%',
 	},
-	dayText: { color: '#132f50' },
+	dayText: { color: colors.ink },
 	sun: { height: 16, width: 16, borderRadius: 8, backgroundColor: '#f6ab44' },
 	moon: { backgroundColor: '#ffe3a6', overflow: 'hidden' },
 	shadow: {

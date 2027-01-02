@@ -1,3 +1,4 @@
+import { colors } from '@/constants/colors';
 import { useState } from 'react';
 import {
 	KeyboardAvoidingView,
@@ -205,23 +206,23 @@ const styles = StyleSheet.create({
 		textAlign: 'center',
 		fontSize: 18,
 		fontWeight: '600',
-		color: '#172943',
+		color: colors.ink,
 	},
 	fields: { gap: 12, paddingVertical: 4 },
 	body: { flexGrow: 0, flexShrink: 1 },
 	field: { gap: 4 },
-	label: { color: '#384456', fontSize: 14 },
+	label: { color: colors.ink, fontSize: 14 },
 	input: {
 		minHeight: 44,
 		paddingHorizontal: 10,
 		borderWidth: 1,
-		borderColor: '#dfe5ee',
+		borderColor: colors.line,
 		borderRadius: 5,
-		color: '#172943',
+		color: colors.ink,
 	},
 	actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 8 },
 	button: { minHeight: 44, paddingHorizontal: 12, justifyContent: 'center' },
-	confirm: { color: '#2866e8', fontSize: 14, fontWeight: '700' },
-	pressed: { backgroundColor: '#edf2f9' },
+	confirm: { color: colors.accent, fontSize: 14, fontWeight: '700' },
+	pressed: { backgroundColor: colors.selection },
 	error: { color: '#b23e46', fontSize: 13 },
 });

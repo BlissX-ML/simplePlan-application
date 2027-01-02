@@ -1,3 +1,4 @@
+import { colors } from '@/constants/colors';
 import { Icon } from '@/components/sky';
 import { useState } from 'react';
 import {
@@ -133,6 +134,9 @@ export default function Plan() {
 			: []),
 	];
 
+	function dismissAchievement() {
+		usePlanStore.setState({ achievement: undefined });
+	}
 	function closeDialog() {
 		setDialog(null);
 	}
@@ -163,7 +167,7 @@ export default function Plan() {
 			>
 				<ScrollView
 					key={category}
-					style={{ backgroundColor: '#f3f6fb' }}
+					style={{ backgroundColor: colors.paper }}
 					contentContainerStyle={[styles.content, planStyles.scrollContent]}
 					keyboardShouldPersistTaps="handled"
 				>
@@ -182,14 +186,14 @@ export default function Plan() {
 								style={{ flexDirection: 'row', gap: 7, alignItems: 'center' }}
 							>
 								<Text
-									style={{ fontSize: 18, fontWeight: '700', color: '#172943' }}
+									style={{ fontSize: 18, fontWeight: '700', color: colors.ink }}
 								>
 									{subtitle}
 								</Text>
 								<Icon
 									name="down"
 									size={16}
-									color="#51647d"
+									color={colors.secondary}
 								/>
 							</View>
 							{category === 'yearly' ? (
@@ -245,6 +249,34 @@ export default function Plan() {
 				</ScrollView>
 				<PlanButtons onAdd={() => setDialog('add')} />
 			</ScreenMenu>
+			{store.achievement && (
+				<Popup
+					title="恭喜你，目标达成！"
+					autoHeight
+					onClose={dismissAchievement}
+					onConfirm={dismissAchievement}
+					confirmText="完成"
+				>
+					<View style={{ alignItems: 'center', gap: 12, paddingBottom: 20 }}>
+						<Text style={{ fontSize: 52, fontWeight: '700', color: '#126447' }}>
+							100%
+						</Text>
+						<Text
+							style={{
+								fontSize: 18,
+								color: colors.ink,
+								fontWeight: '600',
+								textAlign: 'center',
+							}}
+						>
+							{store.achievement.title}
+						</Text>
+						<Text style={{ color: colors.secondary }}>
+							已完成 {store.achievement.amount}，计划已标记为完成
+						</Text>
+					</View>
+				</Popup>
+			)}
 			{editingTask ? (
 				<EditPlanPopup
 					task={editingTask}

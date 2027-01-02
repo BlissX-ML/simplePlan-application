@@ -1,3 +1,4 @@
+import { colors } from '@/constants/colors';
 import { StyleSheet } from 'react-native';
 
 export const calendarStyles = StyleSheet.create({
@@ -10,7 +11,7 @@ export const calendarStyles = StyleSheet.create({
 		paddingHorizontal: 6,
 		paddingVertical: 18,
 	},
-	countdownText: { fontSize: 17, fontWeight: '700', color: '#172943' },
+	countdownText: { fontSize: 17, fontWeight: '700', color: colors.ink },
 	calendar: {
 		paddingTop: 8,
 		paddingHorizontal: 12,
@@ -40,7 +41,7 @@ export const gridStyles = StyleSheet.create({
 	},
 	weekLabel: {
 		fontSize: 13,
-		color: '#63758c',
+		color: colors.muted,
 	},
 	dayButton: {
 		width: 38,
@@ -55,11 +56,11 @@ export const gridStyles = StyleSheet.create({
 		borderColor: '#aab8cc',
 	},
 	selectedDay: {
-		backgroundColor: '#2866e8',
-		borderColor: '#2866e8',
+		backgroundColor: colors.accent,
+		borderColor: colors.accent,
 	},
 	dayText: {
-		color: '#172943',
+		color: colors.ink,
 		fontSize: 16,
 		fontWeight: '500',
 		lineHeight: 20,
@@ -86,7 +87,7 @@ export const toolbarStyles = StyleSheet.create({
 	yearMonthText: {
 		fontSize: 17,
 		fontWeight: '600',
-		color: '#384456',
+		color: colors.ink,
 	},
 	arrowButton: {
 		minWidth: 40,
@@ -102,7 +103,7 @@ export const toolbarStyles = StyleSheet.create({
 		height: 8,
 		borderLeftWidth: 2,
 		borderBottomWidth: 2,
-		borderColor: '#384456',
+		borderColor: colors.ink,
 		transform: [
 			{
 				rotate: '45deg',
@@ -114,7 +115,7 @@ export const toolbarStyles = StyleSheet.create({
 		height: 8,
 		borderRightWidth: 2,
 		borderBottomWidth: 2,
-		borderColor: '#384456',
+		borderColor: colors.ink,
 		transform: [
 			{
 				rotate: '-45deg',

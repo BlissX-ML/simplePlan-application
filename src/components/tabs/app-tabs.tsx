@@ -22,14 +22,14 @@ export default function AppTabs() {
 				),
 				tabBarHideOnKeyboard: true,
 				tabBarLabelPosition: 'below-icon',
-				tabBarActiveTintColor: '#2866e8',
-				tabBarInactiveTintColor: '#687c94',
+				tabBarActiveTintColor: '#222220',
+				tabBarInactiveTintColor: '#777774',
 				tabBarStyle: {
 					height: 64 + bottom,
 					paddingTop: 6,
 					paddingBottom: bottom + 6,
 					backgroundColor: 'white',
-					borderTopColor: '#e3eaf4',
+					borderTopColor: '#e6e6e3',
 					elevation: 0,
 				},
 				tabBarLabelStyle: { fontSize: 12, fontWeight: '500' },
@@ -45,7 +45,7 @@ export default function AppTabs() {
 							<Icon
 								name={focused ? on : off}
 								size={25}
-								color={focused ? '#2866e8' : '#687c94'}
+								color={focused ? '#222220' : '#777774'}
 							/>
 						),
 					}}

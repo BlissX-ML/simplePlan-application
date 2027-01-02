@@ -1,3 +1,5 @@
+import { colors } from '@/constants/colors';
+import { ProgressArrow, TaskProgress } from './task-progress';
 import { Icon } from '@/components/sky';
 import { useState } from 'react';
 import dayjs from 'dayjs';
@@ -73,6 +75,7 @@ export function PlanGoals({
 	hideCompleted,
 	onStatusChange,
 }: Props) {
+	const [expanded, setExpanded] = useState<Record<number, boolean>>({});
 	const [detail, setDetail] = useState<{
 		taskId: number;
 		index: number;
@@ -110,19 +113,11 @@ export function PlanGoals({
 						{ alignItems: 'center', paddingVertical: 36, gap: 10 },
 					]}
 				>
-					<View
-						style={{
-							backgroundColor: '#eaf2ff',
-							padding: 14,
-							borderRadius: 18,
-						}}
-					>
-						<Icon
-							name="flag"
-							size={26}
-							color="#2866e8"
-						/>
-					</View>
+					<Icon
+						name="flag"
+						size={23}
+						color={colors.accent}
+					/>
 					<Text style={styles.goalTitle}>
 						{timeline ? '这一年想完成什么？' : '想实现什么长期目标？'}
 					</Text>
@@ -162,18 +157,31 @@ export function PlanGoals({
 							>
 								<Text style={styles.goalTitle}>{task.title}</Text>
 							</Pressable>
-							{timeline ? (
+							<ProgressArrow
+								task={task}
+								expanded={!!expanded[task.id]}
+								toggle={() =>
+									setExpanded((v) => ({ ...v, [task.id]: !v[task.id] }))
+								}
+							/>
+							{timeline && (!task.progress || task.progress.paused) ? (
 								<MilestoneStatus
 									task={task}
 									onChange={(status) => onStatusChange(task.id, status)}
 								/>
 							) : null}
 						</View>
+						{expanded[task.id] && task.progress && !task.progress.paused && (
+							<View style={{ marginTop: -15 }}>
+								<TaskProgress task={task} />
+							</View>
+						)}
 						{!timeline ? (
 							<Text style={styles.goalYear}>
 								预计达成 · {task.targetYear ? `${task.targetYear}年` : '待定'}
 							</Text>
 						) : null}
+
 						{task.notes ? (
 							<Text style={styles.goalNotes}>{task.notes}</Text>
 						) : null}
@@ -187,7 +195,7 @@ export function PlanGoals({
 								<Icon
 									name="calendar"
 									size={16}
-									color="#63758c"
+									color={colors.muted}
 								/>
 								<Text style={[styles.statusDate, { fontSize: 13 }]}>
 									{[

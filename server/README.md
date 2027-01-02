@@ -9,6 +9,7 @@
    mysql -h 127.0.0.1 -u your_admin -p plan_app_lmt < migrations/003_password_login.sql
    mysql -h 127.0.0.1 -u your_admin -p plan_app_lmt < migrations/004_plans.sql
    mysql -h 127.0.0.1 -u your_admin -p plan_app_lmt < migrations/005_plan_sync.sql
+   mysql -h 127.0.0.1 -u your_admin -p plan_app_lmt < migrations/008_plan_progress.sql
    ```
 
 2. 复制 `.env.example` 为 `.env`，填入 MySQL 连接信息。API 数据库账号需要该库的 `SELECT`、`INSERT`、`UPDATE`、`DELETE` 权限。头像 OSS 可以单独配置，OSS 账号只需要项目 Bucket 下 `plan/avatars/` 路径的上传、读取和删除权限。

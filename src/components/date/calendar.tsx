@@ -1,3 +1,5 @@
+import { getHoliday } from '@/constants/holidays';
+import { colors } from '@/constants/colors';
 import { router } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 import { usePlanStore } from '@/stores/plan';
@@ -25,6 +27,7 @@ export function Calendar({
 	const pending = getTasksInPeriod(daily, date, 'day').filter(
 		(t) => !t.completed,
 	);
+	const holiday = getHoliday(getDateKey(date));
 	const selectedToday = getDateKey(date) === getDateKey(getCurrentDate());
 	const today = dayjs(getDateKey(getCurrentDate()));
 	const remainingDays = today.endOf('year').diff(today, 'day');
@@ -63,7 +66,7 @@ export function Calendar({
 					}}
 					style={{
 						borderTopWidth: 1,
-						borderColor: '#e8eef5',
+						borderColor: colors.line,
 						marginTop: 5,
 						paddingTop: 14,
 						paddingBottom: 4,
@@ -73,22 +76,33 @@ export function Calendar({
 						gap: 10,
 					}}
 				>
-					<View
-						style={{ backgroundColor: '#eaf2ff', borderRadius: 13, padding: 9 }}
-					>
-						<Icon
-							name="list"
-							color="#2866e8"
-						/>
-					</View>
+					<Icon
+						name="list"
+						size={19}
+						color={colors.accent}
+					/>
 					<View style={{ flex: 1, gap: 4 }}>
-						<Text style={{ fontWeight: '700', color: '#172943', fontSize: 15 }}>
+						<Text
+							style={{ fontWeight: '700', color: colors.ink, fontSize: 15 }}
+						>
 							{selectedToday ? '今日' : date.month + '月' + date.date + '日'}
 							待办
+							{holiday && (
+								<Text
+									style={{
+										fontSize: 13,
+										fontWeight: '400',
+										color: colors.secondary,
+									}}
+								>
+									{' '}
+									· {holiday.label}
+								</Text>
+							)}
 						</Text>
 						<Text
 							numberOfLines={1}
-							style={{ fontSize: 13, color: '#63758c' }}
+							style={{ fontSize: 13, color: colors.muted }}
 						>
 							{pending.length
 								? pending
@@ -98,13 +112,13 @@ export function Calendar({
 								: '暂无待办，查看计划'}
 						</Text>
 					</View>
-					<Text style={{ color: '#2866e8', fontWeight: '600' }}>
+					<Text style={{ color: colors.accent, fontWeight: '600' }}>
 						{pending.length} 项
 					</Text>
 					<Icon
 						name="right"
 						size={16}
-						color="#2866e8"
+						color={colors.accent}
 					/>
 				</Pressable>
 			</View>
@@ -114,10 +128,10 @@ export function Calendar({
 					<View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
 						<Icon
 							name="flag"
-							color="#63758c"
+							color={colors.muted}
 							size={16}
 						/>
-						<Text style={{ color: '#51647d', fontSize: 13 }}>
+						<Text style={{ color: colors.secondary, fontSize: 13 }}>
 							今年还剩 {remainingDays} 天
 						</Text>
 					</View>

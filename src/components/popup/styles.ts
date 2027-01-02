@@ -1,3 +1,4 @@
+import { colors } from '@/constants/colors';
 import { StatusBar, StyleSheet } from 'react-native';
 
 export const ROW_HEIGHT = 52;
@@ -34,7 +35,7 @@ export const styles = StyleSheet.create({
 		textAlign: 'center',
 		fontSize: 18,
 		fontWeight: '600',
-		color: '#222b38',
+		color: colors.ink,
 	},
 	body: {
 		flex: 1,
@@ -61,12 +62,12 @@ export const styles = StyleSheet.create({
 	label: {
 		fontSize: 14,
 		fontWeight: '600',
-		color: '#384456',
+		color: colors.ink,
 	},
 	hint: {
 		fontSize: 12,
 		lineHeight: 18,
-		color: '#7a8492',
+		color: colors.muted,
 	},
 	textButton: {
 		width: 44,
@@ -79,11 +80,11 @@ export const styles = StyleSheet.create({
 		minHeight: 48,
 		padding: 12,
 		borderWidth: 1,
-		borderColor: '#dfe5ee',
+		borderColor: colors.line,
 		borderRadius: 12,
-		backgroundColor: '#f4f7fc',
+		backgroundColor: colors.field,
 		fontSize: 14,
-		color: '#172943',
+		color: colors.ink,
 	},
 	textarea: {
 		minHeight: 88,
@@ -103,9 +104,9 @@ export const styles = StyleSheet.create({
 		flexDirection: 'row',
 		alignItems: 'center',
 		borderWidth: 1,
-		borderColor: '#dfe5ee',
+		borderColor: colors.line,
 		borderRadius: 14,
-		backgroundColor: '#f4f7fc',
+		backgroundColor: colors.field,
 	},
 	fieldControl: { flex: 1, minWidth: 0 },
 	fieldClear: {
@@ -119,15 +120,15 @@ export const styles = StyleSheet.create({
 		minHeight: 56,
 		paddingHorizontal: 12,
 		borderWidth: 1,
-		borderColor: '#dfe5ee',
+		borderColor: colors.line,
 		borderRadius: 14,
-		backgroundColor: '#f4f7fc',
+		backgroundColor: colors.field,
 	},
 	dropdownList: {
 		// 下拉库在全屏 Modal 里多加了状态栏高度，这里抵消重复偏移。
 		marginTop: -(StatusBar.currentHeight || 0),
 		borderWidth: 1,
-		borderColor: '#dfe5ee',
+		borderColor: colors.line,
 		borderRadius: 14,
 		overflow: 'hidden',
 		backgroundColor: '#ffffff',
@@ -136,7 +137,7 @@ export const styles = StyleSheet.create({
 		fontSize: 14,
 		lineHeight: 22,
 		includeFontPadding: false,
-		color: '#172943',
+		color: colors.ink,
 	},
 	dropdownItem: {
 		minHeight: 48,
@@ -155,27 +156,27 @@ export const styles = StyleSheet.create({
 		paddingHorizontal: 12,
 		justifyContent: 'center',
 		borderWidth: 1,
-		borderColor: '#dfe5ee',
+		borderColor: colors.line,
 		borderRadius: 14,
-		backgroundColor: '#f4f7fc',
+		backgroundColor: colors.field,
 	},
 	placeholder: { color: '#a1a9b5' },
 	dateText: {
 		fontSize: 14,
 		lineHeight: 22,
-		color: '#384456',
+		color: colors.ink,
 	},
 	life: {
 		padding: 12,
 		alignItems: 'center',
 		borderRadius: 14,
-		backgroundColor: '#edf2f9',
+		backgroundColor: colors.selection,
 	},
 	infinity: {
 		fontSize: 64,
 		lineHeight: 72,
 		fontWeight: '300',
-		color: '#354c6e',
+		color: colors.accent,
 	},
 	error: {
 		fontSize: 13,
@@ -187,7 +188,7 @@ export const styles = StyleSheet.create({
 		alignItems: 'center',
 		justifyContent: 'center',
 		borderRadius: 16,
-		backgroundColor: '#2866e8',
+		backgroundColor: colors.accent,
 	},
 	confirmText: {
 		fontSize: 17,
@@ -205,12 +206,12 @@ export const styles = StyleSheet.create({
 		paddingHorizontal: 8,
 		backgroundColor: '#ffffff',
 		borderBottomWidth: StyleSheet.hairlineWidth,
-		borderBottomColor: '#edf0f4',
+		borderBottomColor: colors.line,
 	},
 	sortText: {
 		flex: 1,
 		fontSize: 14,
-		color: '#172943',
+		color: colors.ink,
 	},
 	sortActions: {
 		flexDirection: 'row',
@@ -230,7 +231,7 @@ export const styles = StyleSheet.create({
 		cursor: 'grab',
 	},
 	draggingRow: {
-		backgroundColor: '#edf3fb',
+		backgroundColor: colors.selection,
 	},
 	dropPlaceholder: {
 		height: ROW_HEIGHT,
@@ -238,10 +239,10 @@ export const styles = StyleSheet.create({
 		borderStyle: 'dashed',
 		borderColor: '#9aafce',
 		borderRadius: 6,
-		backgroundColor: '#edf3fb',
+		backgroundColor: colors.selection,
 	},
 	lockedRow: {
-		backgroundColor: '#f7f8fa',
+		backgroundColor: colors.field,
 	},
 	disabled: {
 		opacity: 0.3,
@@ -272,7 +273,7 @@ export const monthStyles = StyleSheet.create({
 		height: 8,
 		borderLeftWidth: 2,
 		borderBottomWidth: 2,
-		borderColor: '#384456',
+		borderColor: colors.ink,
 		transform: [
 			{
 				rotate: '45deg',
@@ -288,14 +289,14 @@ export const monthStyles = StyleSheet.create({
 	yearText: {
 		fontSize: 17,
 		fontWeight: '600',
-		color: '#222b38',
+		color: colors.ink,
 	},
 	arrowRight: {
 		width: 8,
 		height: 8,
 		borderRightWidth: 2,
 		borderBottomWidth: 2,
-		borderColor: '#384456',
+		borderColor: colors.ink,
 		transform: [
 			{
 				rotate: '-45deg',
@@ -315,17 +316,17 @@ export const monthStyles = StyleSheet.create({
 		borderRadius: 14,
 		alignItems: 'center',
 		justifyContent: 'center',
-		backgroundColor: '#f5f6f8',
+		backgroundColor: colors.field,
 	},
 	selectedOption: {
-		backgroundColor: '#e6edf9',
+		backgroundColor: colors.selection,
 	},
 	optionText: {
 		fontSize: 15,
-		color: '#384456',
+		color: colors.ink,
 	},
 	selectedText: {
-		color: '#32588e',
+		color: colors.accent,
 		fontWeight: '600',
 	},
 });

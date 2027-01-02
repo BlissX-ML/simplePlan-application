@@ -1,3 +1,5 @@
+import { colors } from '@/constants/colors';
+import { TrackingFields, useTracking } from './tracking';
 import { Icon } from '@/components/sky';
 import { getCurrentDate } from '@/utils/date';
 import { getDateKey, validatePlanInput } from '@/utils/plan-date';
@@ -32,6 +34,7 @@ export function AddPlanPopup({
 	const [dateOpen, setDateOpen] = useState(false);
 	const [category, setCategory] = useState(initialCategory);
 	const [date, setDate] = useState(initialDate);
+	const draft = useTracking();
 	const [title, setTitle] = useState('');
 	const [notes, setNotes] = useState('');
 	const [error, setError] = useState('');
@@ -51,7 +54,9 @@ export function AddPlanPopup({
 		const period =
 			category === 'monthly' ? 'month' : category === 'yearly' ? 'year' : 'day';
 		const life = category === 'life';
+		if (draft.error) return setError(draft.error);
 		const input: PlanInput = {
+			progress: draft.progress,
 			category,
 			customCategoryName: '',
 			title: title.trim(),
@@ -89,6 +94,8 @@ export function AddPlanPopup({
 			const saved = await saveNewPlan(accessToken, input, requestId);
 			if (useAccountStore.getState().session?.accessToken !== accessToken)
 				return;
+			if (draft.enabled && !saved.progress)
+				throw new Error('服务器尚未支持进度条，已保存为普通计划。请刷新列表。');
 			const saveError = addPlan(saved, saved.id);
 			if (saveError) throw new Error(saveError);
 			onSave(category, date);
@@ -105,6 +112,7 @@ export function AddPlanPopup({
 	return (
 		<Popup
 			title="添加计划"
+			autoHeight
 			onClose={() => {
 				if (!saving.current) onClose();
 			}}
@@ -126,7 +134,7 @@ export function AddPlanPopup({
 					editable={!pending}
 					style={[
 						styles.input,
-						{ fontSize: 16, minHeight: 54, borderColor: '#85abfa' },
+						{ fontSize: 16, minHeight: 54, borderColor: '#b7c5e3' },
 					]}
 					accessibilityLabel="计划标题"
 				/>
@@ -160,19 +168,19 @@ export function AddPlanPopup({
 				<Icon
 					name="type"
 					size={21}
-					color="#51647d"
+					color={colors.secondary}
 				/>
 				<Text style={styles.label}>计划类型</Text>
 				<Text
 					numberOfLines={1}
-					style={{ flex: 1, textAlign: 'right', color: '#2866e8' }}
+					style={{ flex: 1, textAlign: 'right', color: colors.accent }}
 				>
 					{planNames[category]}
 				</Text>
 				<Icon
 					name="right"
 					size={17}
-					color="#51647d"
+					color={colors.secondary}
 				/>
 			</Pressable>
 			{typeOpen ? (
@@ -201,7 +209,7 @@ export function AddPlanPopup({
 											paddingHorizontal: 16,
 											borderRadius: 14,
 											backgroundColor:
-												selected || pressed ? '#edf4ff' : 'transparent',
+												selected || pressed ? colors.selection : 'transparent',
 										},
 									]}
 								>
@@ -209,7 +217,7 @@ export function AddPlanPopup({
 										style={{
 											flex: 1,
 											fontSize: 16,
-											color: selected ? '#2866e8' : '#384456',
+											color: selected ? colors.accent : colors.ink,
 										}}
 									>
 										{planNames[value]}
@@ -218,7 +226,7 @@ export function AddPlanPopup({
 										<Icon
 											name="check"
 											size={20}
-											color="#2866e8"
+											color={colors.accent}
 										/>
 									) : null}
 								</Pressable>
@@ -240,15 +248,15 @@ export function AddPlanPopup({
 				<Icon
 					name="calendar"
 					size={21}
-					color="#51647d"
+					color={colors.secondary}
 				/>
 				<Text style={styles.label}>{dateLabel}</Text>
-				<Text style={{ flex: 1, textAlign: 'right', color: '#2866e8' }}>
+				<Text style={{ flex: 1, textAlign: 'right', color: colors.accent }}>
 					{category === 'daily' && date === getDateKey(getCurrentDate())
-						? '今天 · ' + dayjs(date).format('M 月 D 日')
+						? '今天 · ' + dayjs(date).format('MM.DD')
 						: dayjs(date).format(
 								category === 'daily'
-									? 'YYYY年M月D日'
+									? 'YYYY.MM.DD'
 									: category === 'monthly'
 										? 'YYYY年M月'
 										: 'YYYY年',
@@ -257,7 +265,7 @@ export function AddPlanPopup({
 				<Icon
 					name="right"
 					size={17}
-					color="#51647d"
+					color={colors.secondary}
 				/>
 			</Pressable>
 			{dateOpen ? (
@@ -271,6 +279,10 @@ export function AddPlanPopup({
 					}}
 				/>
 			) : null}
+			<TrackingFields
+				draft={draft}
+				disabled={pending}
+			/>
 			{error ? (
 				<Text
 					accessibilityRole="alert"

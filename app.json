@@ -8,13 +8,13 @@
     "scheme": "myapp",
     "userInterfaceStyle": "light",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/images/icon.png"
     },
     "android": {
       "package": "com.blissxml.simpleplan",
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
+        "backgroundColor": "#EBF4FD",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false
@@ -39,7 +39,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "允许 趣计划 从相册选择头像和背景图",
+          "photosPermission": "允许 趣计划 从相册选择头像、背景图和计划进度凭证",
           "cameraPermission": false,
           "microphonePermission": false
         }

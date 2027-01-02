@@ -13,7 +13,29 @@ function parseDate(value) {
 		: null;
 }
 
+function validAmount(n) {
+	return (
+		typeof n === 'number' &&
+		n > 0 &&
+		n <= 999999999 &&
+		Number(n.toFixed(2)) === n
+	);
+}
 export function parseNewPlan(body) {
+	const input = parseFields(body);
+	if (!input || body.progress === undefined) return input;
+	const { target, unit, current } = body.progress ?? {};
+	if (
+		!validAmount(target) ||
+		typeof unit !== 'string' ||
+		!unit.trim() ||
+		unit.length > 10 ||
+		current !== 0
+	)
+		return null;
+	return { ...input, progress: { target, unit: unit.trim(), current: 0 } };
+}
+function parseFields(body) {
 	const { category, startDate, endDate, targetYear = null } = body ?? {};
 	const title = typeof body?.title === 'string' ? body.title.trim() : '';
 	const notes = typeof body?.notes === 'string' ? body.notes.trim() : '';
@@ -67,12 +89,16 @@ const selectPlan = `
 	SELECT id, category, title, notes,
 		DATE_FORMAT(start_date, '%Y-%m-%d') AS startDate,
 		DATE_FORMAT(end_date, '%Y-%m-%d') AS endDate,
-		target_year AS targetYear, completed, details
+		target_year AS targetYear, completed, details, progress
 	FROM plans`;
 
 function toTask(row) {
 	return {
 		...row.details,
+		...(row.progress &&
+			(row.progress.paused
+				? { progress: row.progress }
+				: progressState(row.progress))),
 		id: row.id,
 		category: row.category,
 		customCategoryName: '',
@@ -86,8 +112,73 @@ function toTask(row) {
 	};
 }
 
+function progressState(progress) {
+	const completed = progress.current === progress.target;
+	return {
+		progress,
+		completed,
+		status: completed
+			? 'completed'
+			: progress.current
+				? 'inProgress'
+				: 'pending',
+		startedOn: progress.startedOn,
+		completedOn: completed ? progress.updatedOn : undefined,
+	};
+}
 export function createPlans({ pool }) {
 	return {
+		async proof(userId, id) {
+			const [[row]] = await pool.execute(
+				'SELECT proof FROM plans WHERE user_id=? AND id=?',
+				[userId, id],
+			);
+			return row?.proof;
+		},
+		async recordProgress(userId, id, current, revision, proof) {
+			if (
+				!validAmount(current) ||
+				!Number.isSafeInteger(revision) ||
+				revision < 0 ||
+				!proof?.length
+			)
+				return null;
+			const [[row]] = await pool.execute(
+				'SELECT progress FROM plans WHERE user_id=? AND id=?',
+				[userId, id],
+			);
+			const previous = row?.progress;
+			if (
+				!previous ||
+				previous.paused ||
+				current > previous.target ||
+				(previous.revision ?? 0) !== revision
+			)
+				return null;
+			const today = new Date(Date.now() + 8 * 3600000)
+				.toISOString()
+				.slice(0, 10);
+			const progress = {
+				...previous,
+				current,
+				revision: revision + 1,
+				startedOn: previous.startedOn ?? today,
+				updatedOn: today,
+			};
+			const state = progressState(progress);
+			const [result] = await pool.execute(
+				'UPDATE plans SET progress=?, completed=?, proof=? WHERE user_id=? AND id=? AND progress <=> CAST(? AS JSON)',
+				[
+					JSON.stringify(progress),
+					state.completed,
+					proof,
+					userId,
+					id,
+					JSON.stringify(previous),
+				],
+			);
+			return result.affectedRows ? state : null;
+		},
 		async preferences(userId) {
 			const [[row]] = await pool.execute(
 				'SELECT preferences FROM plan_preferences WHERE user_id=?',
@@ -103,6 +194,36 @@ export function createPlans({ pool }) {
 			);
 		},
 		async update(userId, id, task) {
+			const [[row]] = await pool.execute(
+				'SELECT progress FROM plans WHERE user_id=? AND id=?',
+				[userId, id],
+			);
+			if (!row) return false;
+			const old = row.progress;
+			const draft = task.progress;
+			let progress = old;
+			if (draft) {
+				if (
+					(old?.revision ?? 0) !== (draft.revision ?? 0) ||
+					draft.current !== (old?.current ?? 0)
+				)
+					return false;
+				if (
+					old?.current &&
+					(draft.unit !== old.unit ||
+						(draft.target !== old.target && draft.target <= old.current))
+				)
+					return false;
+				progress = {
+					...old,
+					current: old?.current ?? 0,
+					target: draft.target,
+					unit: draft.unit,
+					paused: !!draft.paused,
+				};
+			}
+			const tracked = progress && !progress.paused;
+
 			const {
 				title,
 				notes,
@@ -114,18 +235,20 @@ export function createPlans({ pool }) {
 				details,
 			} = task;
 			const [result] = await pool.execute(
-				'UPDATE plans SET title=?,notes=?,start_date=?,end_date=?,target_year=?,completed=?,details=? WHERE user_id=? AND id=? AND category=?',
+				'UPDATE plans SET title=?,notes=?,start_date=?,end_date=?,target_year=?,completed=?,details=?,progress=? WHERE user_id=? AND id=? AND category=? AND progress <=> CAST(? AS JSON)',
 				[
 					title,
 					notes,
 					startDate,
 					endDate,
 					targetYear,
-					completed,
+					tracked ? progress.current === progress.target : completed,
 					JSON.stringify(details),
+					progress ? JSON.stringify(progress) : null,
 					userId,
 					id,
 					category,
+					old ? JSON.stringify(old) : null,
 				],
 			);
 			return result.affectedRows > 0;
@@ -148,8 +271,8 @@ export function createPlans({ pool }) {
 			try {
 				await pool.execute(
 					`INSERT INTO plans (
-						user_id, request_id, category, title, notes, start_date, end_date, target_year
-					) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+						user_id, request_id, category, title, notes, start_date, end_date, target_year, progress
+					) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 					[
 						userId,
 						requestId,
@@ -159,6 +282,7 @@ export function createPlans({ pool }) {
 						input.startDate,
 						input.endDate,
 						input.targetYear,
+						JSON.stringify(input.progress) ?? null,
 					],
 				);
 			} catch (error) {
@@ -173,7 +297,11 @@ export function createPlans({ pool }) {
 			if (!row) throw new Error('Saved plan could not be read');
 			if (
 				!created &&
-				Object.keys(input).some((field) => input[field] !== row[field])
+				(input.progress?.target !== row.progress?.target ||
+					input.progress?.unit !== row.progress?.unit ||
+					Object.keys(input).some(
+						(field) => field !== 'progress' && input[field] !== row[field],
+					))
 			)
 				return null;
 			return { plan: toTask(row), created };
@@ -195,9 +323,19 @@ function validTag(tag) {
 	);
 }
 export function parseUpdate(body) {
-	const input = parseNewPlan(body);
+	const input = parseFields(body);
 	if (!input || typeof body.completed !== 'boolean') return null;
-	const { status, completed, startedOn, completedOn, tags } = body;
+	const { status, completed, startedOn, completedOn, tags, progress } = body;
+	if (
+		progress !== undefined &&
+		(!progress ||
+			!validAmount(progress.target) ||
+			typeof progress.unit !== 'string' ||
+			!progress.unit.trim() ||
+			progress.unit.length > 10 ||
+			(progress.paused !== undefined && typeof progress.paused !== 'boolean'))
+	)
+		return null;
 	if (
 		status !== undefined &&
 		(!statuses.has(status) || completed !== (status === 'completed'))
@@ -219,6 +357,7 @@ export function parseUpdate(body) {
 		return null;
 	return {
 		...input,
+		progress,
 		completed,
 		details: {
 			status,

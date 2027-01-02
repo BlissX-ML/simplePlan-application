@@ -53,6 +53,7 @@ async function execute() {
 	if (!has('plans', 'details')) sql('005_plan_sync');
 	if (!has('plan_preferences', 'preferences')) sql('005_plan_sync', 1);
 	if (!has('users', 'bio')) sql('006_profile');
+	if (!has('plans', 'progress')) sql('008_plan_progress');
 	if (!has('users', 'tags')) sql('007_profile_tags');
 	if (pending.length) {
 		console.log(

@@ -1,3 +1,4 @@
+import { colors } from '@/constants/colors';
 import { Icon } from '@/components/sky';
 import { Pressable, Text, View } from 'react-native';
 import type { Task } from '@/type/plan';
@@ -48,7 +49,7 @@ export function PlanList({
 				}}
 			>
 				<Text style={styles.goalTitle}>
-					待办 <Text style={{ color: '#63758c' }}>{pending.length}</Text>
+					待办 <Text style={{ color: colors.accent }}>{pending.length}</Text>
 				</Text>
 				{onSort ? (
 					<Pressable
@@ -60,9 +61,9 @@ export function PlanList({
 						<Icon
 							name="sort"
 							size={17}
-							color="#51647d"
+							color={colors.secondary}
 						/>
-						<Text style={{ color: '#51647d' }}>排序</Text>
+						<Text style={{ color: colors.secondary }}>排序</Text>
 					</Pressable>
 				) : null}
 			</View>
@@ -89,13 +90,19 @@ export function PlanList({
 							minHeight: 44,
 						}}
 					>
-						<Text style={{ color: '#51647d', fontSize: 16, fontWeight: '600' }}>
+						<Text
+							style={{
+								color: colors.secondary,
+								fontSize: 16,
+								fontWeight: '600',
+							}}
+						>
 							已完成 {done.length}
 						</Text>
 						<Icon
 							name={hidden ? 'right' : 'down'}
 							size={15}
-							color="#51647d"
+							color={colors.secondary}
 						/>
 					</Pressable>
 					{hidden ? null : rows(done)}

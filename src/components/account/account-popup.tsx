@@ -1,3 +1,4 @@
+import { colors } from '@/constants/colors';
 import {
 	parseProfileTags,
 	MAX_TAGS,
@@ -242,7 +243,7 @@ export function AccountPopup({
 										hitSlop={8}
 										onPress={() => setCover(null)}
 									>
-										<Text style={{ color: '#51647d' }}>恢复默认</Text>
+										<Text style={{ color: colors.secondary }}>恢复默认</Text>
 									</Pressable>
 								) : null}
 							</View>
@@ -277,7 +278,7 @@ export function AccountPopup({
 									</Text>
 								</View>
 							</Pressable>
-							<Text style={{ color: '#63758c', fontSize: 12 }}>
+							<Text style={{ color: colors.muted, fontSize: 12 }}>
 								用于本机的首页和「我的」，建议选择横图
 							</Text>
 						</View>
@@ -457,7 +458,7 @@ const labels = {
 type Field = keyof typeof labels;
 const limits = { nickname: 10, email: 254, bio: 160 };
 const styles = StyleSheet.create({
-	page: { flex: 1, backgroundColor: '#f5f6f8' },
+	page: { flex: 1, backgroundColor: colors.field },
 	container: { flex: 1, width: '100%', maxWidth: 480, alignSelf: 'center' },
 	bar: { height: 54, alignItems: 'center', justifyContent: 'center' },
 	back: {
@@ -528,6 +529,6 @@ const styles = StyleSheet.create({
 	placeholder: { color: '#a1a9b5' },
 	arrow: { fontSize: 23, color: '#bec5cf' },
 	footer: { padding: 16, gap: 10 },
-	check: { color: '#2866e8', fontSize: 18 },
+	check: { color: colors.accent, fontSize: 18 },
 	bio: { minHeight: 100, textAlignVertical: 'top' },
 });

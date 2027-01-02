@@ -1,3 +1,4 @@
+import { colors } from '@/constants/colors';
 import { useCallback, useState, type ReactNode } from 'react';
 import {
 	Modal,
@@ -32,7 +33,7 @@ export function ScreenMenu({
 		>
 			<View
 				style={{
-					backgroundColor: '#e3f0ff',
+					backgroundColor: colors.paper,
 					paddingTop: 10,
 					paddingHorizontal: 16,
 				}}
@@ -44,7 +45,7 @@ export function ScreenMenu({
 							flex: 1,
 							fontWeight: '700',
 							fontSize: 25,
-							color: '#172943',
+							color: colors.ink,
 							paddingLeft: 6,
 						}}
 					>
@@ -93,7 +94,7 @@ export function ScreenMenu({
 							<Text
 								numberOfLines={1}
 								style={{
-									color: tab.selected ? '#2866e8' : '#51647d',
+									color: tab.selected ? colors.accent : colors.secondary,
 									fontSize: 16,
 									fontWeight: tab.selected ? '700' : '400',
 								}}
@@ -108,7 +109,7 @@ export function ScreenMenu({
 										width: 26,
 										height: 3,
 										borderRadius: 2,
-										backgroundColor: '#2866e8',
+										backgroundColor: colors.accent,
 									}}
 								/>
 							) : null}
@@ -166,10 +167,10 @@ export function ScreenMenu({
 										justifyContent: 'center',
 										paddingHorizontal: 18,
 										borderBottomWidth: StyleSheet.hairlineWidth,
-										borderColor: '#e8eef5',
+										borderColor: colors.line,
 									}}
 								>
-									<Text style={{ color: '#172943', fontSize: 15 }}>
+									<Text style={{ color: colors.ink, fontSize: 15 }}>
 										{item.label}
 									</Text>
 								</Pressable>

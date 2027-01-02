@@ -16,7 +16,13 @@ export function createTaskGroups(): TaskGroups {
 export function toggleTask(tasks: Task[], taskId: number): Task[] {
 	const task = tasks.find((item) => item.id === taskId);
 	if (!task) return tasks;
-	const updatedTask = { ...task, completed: !task.completed };
+	const updatedTask: Task = {
+		...task,
+		completed: !task.completed,
+		...(task.progress?.paused && {
+			status: task.completed ? 'pending' : 'completed',
+		}),
+	};
 	const remainingTasks = tasks.filter((item) => item.id !== taskId);
 	if (updatedTask.completed) return [...remainingTasks, updatedTask];
 

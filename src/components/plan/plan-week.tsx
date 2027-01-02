@@ -1,3 +1,6 @@
+import { getHoliday } from '@/constants/holidays';
+import { HolidayMark } from '@/components/date/holiday-mark';
+import { colors } from '@/constants/colors';
 import { usePlanStore } from '@/stores/plan';
 import { isTaskActiveOnDate, getDateKey } from '@/utils/plan-date';
 import { useLayoutEffect, useState } from 'react';
@@ -36,6 +39,7 @@ export function PlanWeek({
 	const [translation] = useState(() => new Animated.Value(0));
 	const [settling, setSettling] = useState(false);
 	const dateKey = getDateKey(date);
+	const selectedHoliday = getHoliday(dateKey);
 
 	useLayoutEffect(() => {
 		translation.setValue(0);
@@ -95,11 +99,13 @@ export function PlanWeek({
 					paddingHorizontal: 7,
 				}}
 			>
-				<Text style={{ fontSize: 17, fontWeight: '700', color: '#172943' }}>
-					{date.month} 月 {date.date} 日
+				<Text style={{ fontSize: 17, fontWeight: '700', color: colors.ink }}>
+					{date.year}.{String(date.month).padStart(2, '0')}.
+					{String(date.date).padStart(2, '0')}
 				</Text>
-				<Text style={{ flex: 1, color: '#63758c' }}>
+				<Text style={{ flex: 1, color: colors.muted }}>
 					周{weekdays[date.day]}
+					{selectedHoliday ? ' · ' + selectedHoliday.label : ''}
 				</Text>
 				<Pressable
 					accessibilityRole="button"
@@ -108,11 +114,11 @@ export function PlanWeek({
 					style={{
 						paddingVertical: 6,
 						paddingHorizontal: 12,
-						backgroundColor: '#eaf2ff',
-						borderRadius: 16,
 					}}
 				>
-					<Text style={{ color: '#2866e8', fontSize: 13, fontWeight: '600' }}>
+					<Text
+						style={{ color: colors.accent, fontSize: 13, fontWeight: '700' }}
+					>
 						今天
 					</Text>
 				</Pressable>
@@ -147,7 +153,9 @@ export function PlanWeek({
 							>
 								{weekdays.map((weekday, index) => {
 									const item = offsetDate(pageDate, monday + index);
-									const active = getDateKey(item) === getDateKey(pageDate);
+									const itemKey = getDateKey(item);
+									const holiday = getHoliday(itemKey);
+									const active = itemKey === getDateKey(pageDate);
 									return (
 										<Pressable
 											key={weekday}
@@ -155,7 +163,7 @@ export function PlanWeek({
 											onPress={() => onChange(item)}
 											disabled={!isSupported(item)}
 											accessibilityRole="button"
-											accessibilityLabel={`${item.month}月${item.date}日`}
+											accessibilityLabel={`${item.month}月${item.date}日${holiday ? '，' + holiday.label : ''}`}
 											accessibilityState={{ selected: active }}
 										>
 											<Text style={styles.weekday}>{weekday}</Text>
@@ -165,11 +173,10 @@ export function PlanWeek({
 												>
 													{item.date}
 												</Text>
+												{holiday && <HolidayMark holiday={holiday} />}
 											</View>
 											{!active &&
-											daily.some((t) =>
-												isTaskActiveOnDate(t, getDateKey(item)),
-											) ? (
+											daily.some((t) => isTaskActiveOnDate(t, itemKey)) ? (
 												<View
 													style={{
 														position: 'absolute',
@@ -177,7 +184,7 @@ export function PlanWeek({
 														width: 4,
 														height: 4,
 														borderRadius: 2,
-														backgroundColor: '#2866e8',
+														backgroundColor: colors.accent,
 													}}
 												/>
 											) : null}
@@ -198,16 +205,15 @@ const styles = StyleSheet.create({
 	track: { flexDirection: 'row' },
 	week: { flexDirection: 'row', paddingVertical: 6 },
 	cell: { flex: 1, alignItems: 'center', gap: 5 },
-	weekday: { fontSize: 13, color: '#62728a' },
+	weekday: { fontSize: 13, color: colors.muted },
 	day: {
 		width: 34,
 		height: 34,
 		borderRadius: 17,
-		overflow: 'hidden',
 		justifyContent: 'center',
 		alignItems: 'center',
 	},
-	active: { backgroundColor: '#2866e8' },
-	dayText: { fontSize: 15, fontWeight: '700', color: '#283343' },
+	active: { backgroundColor: colors.accent },
+	dayText: { fontSize: 15, fontWeight: '700', color: colors.ink },
 	activeText: { color: '#ffffff' },
 });

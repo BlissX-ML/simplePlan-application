@@ -1,3 +1,4 @@
+import { colors } from '@/constants/colors';
 import { PasswordInput } from '@/components/account/password-input';
 import { useState } from 'react';
 import {
@@ -226,24 +227,24 @@ const styles = StyleSheet.create({
 		textAlign: 'center',
 		fontSize: 18,
 		fontWeight: '600',
-		color: '#172943',
+		color: colors.ink,
 	},
 	body: { flexGrow: 0, flexShrink: 1 },
 	fields: { gap: 9 },
 	field: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-	label: { width: 76, color: '#172943', fontSize: 14 },
+	label: { width: 76, color: colors.ink, fontSize: 14 },
 	hint: { color: '#556579', fontSize: 13, lineHeight: 19 },
 	fieldControl: { flex: 1 },
 	input: {
 		minHeight: 44,
 		paddingHorizontal: 10,
 		borderWidth: 1,
-		borderColor: '#dfe5ee',
+		borderColor: colors.line,
 		borderRadius: 5,
-		color: '#172943',
+		color: colors.ink,
 	},
 	actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 8 },
 	button: { minHeight: 44, paddingHorizontal: 12, justifyContent: 'center' },
-	confirm: { color: '#2866e8', fontSize: 14, fontWeight: '700' },
+	confirm: { color: colors.accent, fontSize: 14, fontWeight: '700' },
 	error: { color: '#b23e46', fontSize: 13 },
 });

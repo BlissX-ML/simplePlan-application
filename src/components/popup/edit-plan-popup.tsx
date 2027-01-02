@@ -1,3 +1,4 @@
+import { TrackingFields, useTracking } from './tracking';
 import { DeletePlan } from './delete-plan';
 import { useState } from 'react';
 import { Text, TextInput, View } from 'react-native';
@@ -20,6 +21,7 @@ export function EditPlanPopup({
 }) {
 	const update = usePlanStore((state) => state.updateChecklistPlan);
 	const daily = task.category === 'daily';
+	const draft = useTracking(task.progress);
 	const [title, setTitle] = useState(task.title);
 	const originalDate = task.startDate ?? initialDate;
 	const [date, setDate] = useState(originalDate);
@@ -33,6 +35,7 @@ export function EditPlanPopup({
 			confirmText="保存"
 			disabled={!title.trim() || !date}
 			onConfirm={() => {
+				if (draft.error) return setError(draft.error);
 				const message = update(
 					daily ? 'daily' : 'monthly',
 					task.id,
@@ -40,6 +43,7 @@ export function EditPlanPopup({
 					daily || date.slice(0, 7) !== originalDate.slice(0, 7)
 						? date
 						: undefined,
+					draft.progress,
 				);
 				if (message) setError(message);
 				else
@@ -69,6 +73,7 @@ export function EditPlanPopup({
 						style={[styles.input, styles.planNameInput]}
 					/>
 				</View>
+				<TrackingFields draft={draft} />
 				{error ? (
 					<Text
 						accessibilityRole="alert"
